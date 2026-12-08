@@ -1,0 +1,17 @@
+// Timberborn Select & Delete (add-on for Custom Tools)
+// License: CC0 1.0 Universal (public domain), see LICENSE
+
+using Bindito.Core;
+
+namespace SelectAndDelete;
+
+[Context("Game")]
+sealed class Configurator : IConfigurator {
+  public void Configure(IContainerDefinition containerDefinition) {
+    containerDefinition.Bind<SelectAndDeleteTool>().AsSingleton();
+    containerDefinition.Bind<CursorDragSelector>().AsSingleton();
+    containerDefinition.Bind<SkipDeleteConfirmation>().AsSingleton();
+    containerDefinition.Bind<GroupPanelUpdater>().AsSingleton();
+    containerDefinition.Bind<RecoveredGoodsTracker>().AsSingleton();
+  }
+}

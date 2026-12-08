@@ -1,0 +1,16 @@
+{
+  "KeyBindingSpec": {
+    "Id": "SelectAndDelete-DeleteSelection",
+    "GroupId": "IgorZ-CustomTools-BindingsGroupId",
+    "LocKey": "SelectAndDelete.KeyBinding.DeleteSelection",
+    "Order": 14
+  },
+  "PrimaryInputBindingSpec": {
+    "Path": "/Keyboard/d",
+    "InputModifiers": "Ctrl"
+  },
+  "SecondaryInputBindingSpec": {
+    "Path": "/Keyboard/delete",
+    "InputModifiers": "Ctrl"
+  }
+}

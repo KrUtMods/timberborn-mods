@@ -1,0 +1,36 @@
+[h1]Replant Swap[/h1]
+Change what grows on a tile without waiting for it to be empty. Works for [b]trees and crops[/b].
+
+In the base game you can only mark a tile for planting if it is empty or already holds the same plant. Want to turn a pine forest into oaks, or a wheat field into carrots? You had to wait until every last pine or wheat plant was gone, tile by tile.
+
+[h1]How it works[/h1]
+[list]
+[*] Pick the planting tool for the new type (for example oak or carrot) and drag it over the existing trees or crops, just like on empty ground.
+[*] The trees and crops that are already there keep growing as normal.
+[*] When a tree is cut or a crop is harvested, your foresters and farmers plant the [b]new[/b] type on that tile instead of the old one.
+[/list]
+Your forest or field changes over gradually, with no idle tiles and no manual clearing.
+
+[h1]Good to know[/h1]
+[list]
+[*] Trees still need to be cut as usual, so keep the area marked for cutting (lumberjacks only cut marked trees). Farmers harvest crops on their own.
+[*] Tiles with buildings, paths or anything other than plants are refused, exactly as in the base game.
+[*] Removing a planting mark works as before.
+[*] The marks are kept in your save and stay after loading it.
+[*] With [b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853121906]Select & Delete[/url][/b] you can box-select a group of trees or crops and then pick the planting tool to mark all of them at once.
+[/list]
+
+[h1]Requirements[/h1]
+[list]
+[*] Harmony
+[/list]
+
+[h1]Compatibility[/h1]
+Made for [b]Update 1.1[/b].
+
+Coming from [i]Planting Override[/i]? This mod covers its replanting part (trees and crops) and works on Update 1.1. It does not replace plants with beehives. Don't run both at the same time.
+
+Safe to add to or remove from an existing save. The mod only changes which tiles the planting tool accepts; the marks it creates are ordinary planting marks, so they stay valid if you remove the mod later.
+
+[h1]License[/h1]
+Public domain ([url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]). Anyone may copy, change, re-upload, fork or build on this mod for any purpose, without asking and without credit. Source code: [url=https://github.com/KrUtMods/timberborn-mods]github.com/KrUtMods/timberborn-mods[/url]

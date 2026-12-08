@@ -1,0 +1,11 @@
+{
+  "CustomToolBindingSpec": {
+    "CustomToolId": "SelectAndDelete-SelectTool"
+  },
+  "KeyBindingSpec": {
+    "Id": "SelectAndDelete-SelectTool",
+    "GroupId": "IgorZ-CustomTools-BindingsGroupId",
+    "LocKey": "SelectAndDelete.Tool.Title",
+    "Order": 13
+  }
+}

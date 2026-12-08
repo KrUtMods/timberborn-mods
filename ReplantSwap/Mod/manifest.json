@@ -1,0 +1,10 @@
+{
+  "Name": "Replant Swap",
+  "Version": "1.0.0",
+  "Id": "Timberborn.KrUt.ReplantSwap",
+  "MinimumGameVersion": "1.1.0.0",
+  "Description": "Mark trees and crops for a different plant: the old one keeps growing, and the new type is planted after it's cut or harvested.",
+  "RequiredMods": [
+    { "Id": "Harmony", "MinimumVersion": "2.3.3" }
+  ]
+}

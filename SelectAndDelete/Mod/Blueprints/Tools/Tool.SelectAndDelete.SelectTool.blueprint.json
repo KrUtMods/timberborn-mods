@@ -1,0 +1,11 @@
+{
+  "CustomToolSpec": {
+    "Id": "SelectAndDelete-SelectTool",
+    "GroupId": "CustomToolsToolGroup",
+    "Order": 15,
+    "Type": "SelectAndDelete.SelectAndDeleteTool",
+    "Icon": "Sprites/SelectAndDelete/tool-select-delete",
+    "DisplayNameLocKey": "SelectAndDelete.Tool.Title",
+    "DescriptionLocKey": "SelectAndDelete.Tool.Description"
+  }
+}

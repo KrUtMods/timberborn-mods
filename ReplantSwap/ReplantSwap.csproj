@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Build (from this folder):
+    dotnet build -c Release -p:HarmonyDir="<folder that contains 0Harmony.dll>"
+  0Harmony.dll is in the Workshop folder of the Harmony mod:
+    ...\steamapps\workshop\content\1062090\<item id>\ (search the folder for 0Harmony.dll)
+  Defaults below match a standard Steam install on drive C. Override on the command line if yours differs, e.g.
+    -p:GameRoot="D:\SteamLibrary\steamapps\common\Timberborn"
+  After the build the finished mod is copied to Documents\Timberborn\Mods\ReplantSwap, ready to enable and upload.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>ReplantSwap</RootNamespace>
+    <AssemblyName>ReplantSwap</AssemblyName>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <DebugType>embedded</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GameRoot Condition="'$(GameRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Timberborn</GameRoot>
+    <Managed>$(GameRoot)\Timberborn_Data\Managed</Managed>
+    <ModPath Condition="'$(ModPath)' == ''">$(UserProfile)\Documents\Timberborn\Mods</ModPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Managed)\Timberborn.*.dll" Private="false" />
+    <Reference Include="$(Managed)\Unity*.dll" Private="false" />
+    <Reference Include="$(Managed)\Bindito.*.dll" Private="false" />
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyDir)\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="CheckPaths" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(Managed)')" Text="Timberborn not found at '$(GameRoot)'. Pass -p:GameRoot=&quot;your Timberborn folder&quot;." />
+    <Error Condition="!Exists('$(HarmonyDir)\0Harmony.dll')" Text="0Harmony.dll not found. Pass -p:HarmonyDir=&quot;folder with 0Harmony.dll&quot;." />
+  </Target>
+  <Target Name="Package" AfterTargets="Build">
+    <ItemGroup>
+      <ModFiles Include="Mod\**\*.*" />
+    </ItemGroup>
+    <PropertyGroup>
+      <PackageDir>$(MSBuildProjectDirectory)\bin\package\ReplantSwap</PackageDir>
+    </PropertyGroup>
+    <RemoveDir Directories="$(PackageDir)" ContinueOnError="true" />
+    <Copy SourceFiles="@(ModFiles)" DestinationFiles="@(ModFiles->'$(PackageDir)\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)\Scripts" />
+    <Copy Condition="Exists('$(ModPath)')" SourceFiles="@(ModFiles)"
+          DestinationFiles="@(ModFiles->'$(ModPath)\ReplantSwap\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy Condition="Exists('$(ModPath)')" SourceFiles="$(TargetPath)" DestinationFolder="$(ModPath)\ReplantSwap\Scripts" />
+    <Message Importance="high" Text="### Package: $(PackageDir)" />
+    <Message Importance="high" Condition="Exists('$(ModPath)')" Text="### Installed to: $(ModPath)\ReplantSwap" />
+  </Target>
+</Project>

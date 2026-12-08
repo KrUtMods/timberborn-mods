@@ -1,0 +1,12 @@
+# build output
+bin/
+obj/
+*.user
+.vs/
+
+# personal notes and old drafts
+PUBLICERA.md
+ikonforslag.png
+Workshop-art/old/
+SelectAndDelete/Workshop/make_icons2.py
+SelectAndDelete/Workshop/make_icons3.py

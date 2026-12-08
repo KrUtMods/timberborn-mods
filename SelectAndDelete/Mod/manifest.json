@@ -1,0 +1,21 @@
+{
+  "Name": "Select & Delete",
+  "Version": "1.0.0",
+  "Id": "Timberborn.KrUt.SelectAndDelete",
+  "MinimumGameVersion": "1.1.0.0",
+  "Description": "Box-select buildings on the map, then tear them down (Ctrl+D, no confirmation), pause them (P) or set up buildings of one type from a single panel. Ctrl+Z undoes. Add-on for Custom Tools.",
+  "RequiredMods": [
+    {
+      "Id": "Harmony",
+      "MinimumVersion": "2.3.3"
+    },
+    {
+      "Id": "ModdableToolGroups",
+      "MinimumVersion": "10.3.0"
+    },
+    {
+      "Id": "Timberborn.IgorZ.CustomTools",
+      "MinimumVersion": "1.4.2"
+    }
+  ]
+}

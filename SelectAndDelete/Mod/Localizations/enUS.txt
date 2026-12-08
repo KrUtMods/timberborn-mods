@@ -1,0 +1,10 @@
+ID,Text,Comment
+SelectAndDelete.Tool.Title,"Select & Delete",
+SelectAndDelete.Tool.Description,"Drag boxes to select buildings (also works straight from the normal cursor). Press <i>Ctrl+D</i> to delete everything selected.",
+SelectAndDelete.Tool.CtrlHint,"Hold <i>CTRL</i> to add to the selection.",
+SelectAndDelete.Tool.AltHint,"Hold <i>ALT</i> to remove from the selection.",
+SelectAndDelete.Tool.DeleteHint,"Press <i>Ctrl+D</i> (or <i>Ctrl+Delete</i>) to delete the selection. <i>ESC</i> exits the tool.",
+SelectAndDelete.Tool.ActionsHint,"With a selection, the game's building keys act on all of it: <i>P</i> pauses, <i>V</i> copies settings. <i>Ctrl+Z</i> undoes.",
+SelectAndDelete.Tool.SelectedCount,"Selected: {0}. Ctrl+D: delete. Building keys act on all.",
+SelectAndDelete.Action.Done,"{0} buildings: {1}",
+SelectAndDelete.KeyBinding.DeleteSelection,"Select & Delete: delete selection",

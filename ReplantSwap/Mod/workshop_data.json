@@ -2,7 +2,7 @@
   "ItemId": "3853121476",
   "Name": "Replant Swap",
   "Visibility": "Public",
-  "UpdateDescription": false,
+  "UpdateDescription": true,
   "UpdateVisibility": true,
   "UpdatePreview": true,
   "UpdateTags": true,

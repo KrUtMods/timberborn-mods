@@ -1,0 +1,8 @@
+{
+  "Name": "Power Pole",
+  "Version": "1.0.0",
+  "Id": "Timberborn.KrUt.PowerPole",
+  "MinimumGameVersion": "1.1.0",
+  "Description": "Power runs along your roads: a pole connected to the power network electrifies the workplaces by the road. Their workers work faster, haulers carry more.",
+  "RequiredMods": []
+}

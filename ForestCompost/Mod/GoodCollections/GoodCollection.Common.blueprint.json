@@ -1,0 +1,6 @@
+{
+  "GoodCollectionSpec": {
+    "CollectionId": "Common",
+    "Goods#append": [ "Compost" ]
+  }
+}

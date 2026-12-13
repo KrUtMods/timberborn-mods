@@ -1,0 +1,44 @@
+[h1]Power Pole[/h1]
+[b]The road is the wire.[/b] Connect a power pole to your power network with shafts and place it with its door to a road. Power flows 20 tiles along the connected road, and every finished workplace whose door opens onto that road is electrified.
+
+[h1]What it does[/h1]
+[list]
+[*]Most workplaces (farms, lumberjacks, gatherers …): workers work [b]50% faster[/b].
+[*]Builders: move and work 25% faster. Haulers: move 25% faster and carry twice as much.
+[*]Works on every workplace, also ones that run on power themselves (lumber mill, inventor …): they still need their shafts for their own power and get the bonus on top.
+[*]Buildings that [i]make[/i] power (power wheel, water wheels, windmills) get no bonus, and construction sites get nothing until they are finished.
+[/list]
+
+[h1]Power use[/h1]
+[list]
+[*]25 hp for every worker slot in an electrified building (a lumberjack 25 hp, a farmhouse 75 hp, a hauling post 250 hp).
+[*]If the network is short of power, every building gets the same share of its bonus.
+[*]A building covered by several poles is paid for by only one of them.
+[/list]
+
+[h1]Switching power on and off[/h1]
+[list]
+[*]Every building a pole reaches has an [b]on/off switch[/b] in its panel. Switched off, it gets no bonus and uses no power.
+[*]A paused pole turns off all its buildings, but each one keeps its own setting.
+[*][b]Power Priority Switch[/b] (Automation): connect a signal (Power Meter, Timer, Weather Station, Lever …). While it is on, power poles in the district only power buildings with at least the chosen workplace priority and stop using power for the rest.
+[*]Select a power pole, or hold [b]Tab[/b], to see the powered road (yellow) and boosted buildings (blue).
+[/list]
+
+[h1]Cost[/h1]
+[list]
+[*]Power Pole (Power tab): 10 treated planks, 10 gears, 8 metal blocks. Unlocks at 600 science.
+[*]Power Priority Switch (Automation tab): 4 gears, 2 metal blocks. Unlocks at 400 science.
+[/list]
+
+[h1]Compatibility[/h1]
+Made for [b]Update 1.1[/b], Folktails and Iron Teeth. Safe to add to an existing save. Demolish the poles and switches before removing the mod.
+[list]
+[*][b]Power Lines[/b], [b]Flywheels[/b], [b]SmartPower[/b], [b]Powered Tubeway[/b]: compatible – the power pole is an ordinary power user on the network.
+[*][b]Power Overdrive[/b]: compatible – both bonuses add up on powered workshops.
+[*]Other speed bonuses (wellbeing, [b]Configurable Beaver Stats[/b] …) add up with the power pole's.
+[*][b]Modded factions[/b] get the power pole too (with the Folktails look), unless they already use the Folktails or Iron Teeth buildings.
+[*]Hold Tab together with [b]Forest Compost[/b] and [b]Replant Swap[/b] (same author): each shows its own overlay at the same time.
+[/list]
+
+[h1]License[/h1]
+Public domain ([url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]). Anyone may copy, change, re-upload, fork or build on this mod for any purpose, without asking and without credit. Source code: [url=https://github.com/KrUtMods/timberborn-mods]github.com/KrUtMods/timberborn-mods[/url]

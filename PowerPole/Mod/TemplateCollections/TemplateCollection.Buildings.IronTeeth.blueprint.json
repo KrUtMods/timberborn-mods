@@ -1,0 +1,9 @@
+{
+  "TemplateCollectionSpec": {
+    "CollectionId": "Buildings.IronTeeth",
+    "Blueprints#append": [
+      "Buildings/Power/PowerPole/PowerPole.IronTeeth.blueprint",
+      "Buildings/Automation/PowerPrioritySwitch/PowerPrioritySwitch.IronTeeth.blueprint"
+    ]
+  }
+}

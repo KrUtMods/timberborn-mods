@@ -10,3 +10,13 @@ ikonforslag.png
 Workshop-art/old/
 SelectAndDelete/Workshop/make_icons2.py
 SelectAndDelete/Workshop/make_icons3.py
+
+# internal notes, build output, art sources and old variants
+CLAUDE.md
+LÄS-MIG.md
+out/
+art/
+__pycache__/
+ForestCompost-SpridarVariant/
+tools/ref/
+tools/*.timbermesh

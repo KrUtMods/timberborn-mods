@@ -1,0 +1,9 @@
+{
+  "TemplateCollectionSpec": {
+    "CollectionId": "Buildings.Folktails",
+    "Blueprints#append": [
+      "Buildings/Power/PowerPole/PowerPole.Folktails.blueprint",
+      "Buildings/Automation/PowerPrioritySwitch/PowerPrioritySwitch.Folktails.blueprint"
+    ]
+  }
+}

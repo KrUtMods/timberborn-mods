@@ -1,0 +1,43 @@
+[h1]Forest Compost[/h1]
+[b]Faster forestry for mid-game: turn surplus berries into compost and spread it over your forests.[/b]
+
+Berries stop mattering once farms take over. This mod gives them a job.
+
+[h1]Compost Heap[/h1]
+[list]
+[*]1 worker. Rots berries with water: [b]1 Berries + 1 Water → 3 Compost[/b] (3.5 h).
+[*]Large storage: holds 15 cycles (45 compost).
+[*]Unlocks at 600 science. Cost: 20 logs, 20 planks, 15 gears. [b]Unlocking it also unlocks fertilizing for foresters.[/b]
+[/list]
+
+[h1]Foresters fertilize[/h1]
+[list]
+[*]Every forester gets a small compost store (10). Haulers fill it; with no hauler around, the forester fetches compost itself.
+[*]When the forester has nothing to plant, it takes one compost and walks a short round of [b]3 growing trees or bushes[/b], working it into the soil at each.
+[*]A fertilized tree grows [b]60% faster for 3 days[/b]. Trees are topped up shortly before their compost runs out, so growth isn't interrupted.
+[*]No extra building and no extra worker: the forester's idle time becomes useful.
+[*]In the forester's panel, choose [b]plant first[/b] (default) or [b]fertilize first[/b] — just like a farmhouse's plant first / harvest first.
+[*]Hold [b]Tab[/b] to see growing trees in foresters' ranges: green = fertilized, brown = not.
+[/list]
+
+A forest with 60 growing trees needs about 7 compost a day — roughly half of what one heap makes.
+
+[h1]Compatibility[/h1]
+[list]
+[*][b]Booster Juice[/b]: works, but both boosts add up (up to +160% tree growth together). Use one of them if you want the game's balance.
+[*][b]Configurable Plants / Configurable Growth[/b]: compatible. The bonus is always +60% of whatever growth time they set.
+[*][b]Irrigation towers that boost growth[/b] (Water Extention Irrigation Towers): compatible, the effects add up.
+[*]New trees and bushes from other mods are boosted automatically.
+[*]Mods that change the Forester's AI may clash: fertilizing hooks into the forester's planting decision (Harmony).
+[*][b]Modded factions[/b] get the Compost Heap too (with the Folktails look), unless they already use the Folktails or Iron Teeth buildings. Their own foresters only fertilize if they are the game's Forester.
+[*]Tab shows fertilized trees together with the game's stockpile overlay and Replant Swap's growth bars.
+[/list]
+
+[h1]Requirements[/h1]
+[list]
+[*] Harmony
+[/list]
+Made for [b]Update 1.1[/b], Folktails and Iron Teeth. Safe to add to an existing save. Demolish the Compost Heaps before removing the mod.
+
+[h1]License[/h1]
+Public domain ([url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]). Anyone may copy, change, re-upload, fork or build on this mod for any purpose, without asking and without credit. Source code: [url=https://github.com/KrUtMods/timberborn-mods]github.com/KrUtMods/timberborn-mods[/url]

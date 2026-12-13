@@ -1,0 +1,20 @@
+{
+  "GoodSpec": {
+    "Id": "Compost",
+    "BackwardCompatibleIds": [],
+    "ConsumptionEffects": [],
+    "GoodType": "Box",
+    "StockpileVisualization": "Box",
+    "VisibleContainer": "Box",
+    "ContainerColor": { "r": 0.36, "g": 0.25, "b": 0.14, "a": 1.0 },
+    "ContainerMaterial": "",
+    "CarryingAnimation": "CarryInHands",
+    "Weight": 5,
+    "GoodGroupId": "Materials",
+    "GoodOrder": 4050,
+    "Icon": "Sprites/Compost/CompostIcon",
+    "ForceImport": false,
+    "DisplayNameLocKey": "KrUt.Compost.GoodName",
+    "PluralDisplayNameLocKey": "KrUt.Compost.GoodNamePlural"
+  }
+}

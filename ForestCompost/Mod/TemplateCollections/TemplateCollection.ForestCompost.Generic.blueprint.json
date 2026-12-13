@@ -1,0 +1,8 @@
+{
+  "TemplateCollectionSpec": {
+    "CollectionId": "ForestCompost.Generic",
+    "Blueprints": [
+      "Buildings/Wood/CompostHeap/CompostHeap.Generic.blueprint"
+    ]
+  }
+}

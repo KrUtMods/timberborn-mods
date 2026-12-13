@@ -1,0 +1,9 @@
+{
+  "TemplateCollectionSpec": {
+    "CollectionId": "PowerPole.Generic",
+    "Blueprints": [
+      "Buildings/Power/PowerPole/PowerPole.Generic.blueprint",
+      "Buildings/Automation/PowerPrioritySwitch/PowerPrioritySwitch.Generic.blueprint"
+    ]
+  }
+}

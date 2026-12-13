@@ -8,14 +8,14 @@ Manage many buildings at once, the way you would in other city builders: drag a 
 [*] [b]Alt + drag[/b] removes a box (Alt + click works too, but isn't needed).
 [*] [b]Shift + drag[/b] picks only the type of building (or plant) where you start the drag, for example all lumber mills in a busy district.
 [*] A plain click still opens the building panel as usual (and drops the selection). [b]Esc[/b] drops it too.
-[*] Uneven ground is fine: a box also takes buildings one level above and below the levels where you start and end the drag.
+[*] Uneven ground is fine: a box also takes buildings one level above and below.
 [/list]
 [b]Construction sites of different types[/b] (platforms and what stands on them, for example) work too: the panel of one of them opens, and the construction priority you set there goes to all of them. A box over buildings still to be built leaves the paths out, so this works even with paths in the way.
 [b]Piles of goods on the ground[/b] (the rubble left after tearing something down) can be selected the same way: drag a box over them. The panel of one pile opens, and its pick-up priority is set for all of them at once. Piles are never deleted by the mod.
 The same works inside the [b]Select & Delete[/b] tool (Custom Tools group in the bottom bar, or its own hotkey), which also shows the key hints.
 
 [h1]Group panel: set up many buildings at once[/h1]
-Select two or more buildings of the [i]same type[/i] (for example six lumber mills) and the normal building panel of one of them opens. Whatever you change there is applied to all of them: workers, priorities, pause, hauling, floodgate height, and with each click in the panel also the other settings (recipe, goods, worker type and so on, like the game's copy settings). It works across districts too: buildings in different districts can be selected and set up together.
+Select two or more buildings of the [i]same type[/i] (for example six lumber mills) and the normal building panel of one of them opens. Whatever you change there is applied to all of them: workers, priorities, pause, hauling, floodgate height, and with each click in the panel also the other settings (recipe, goods, worker type and so on, like the game's copy settings). Works across districts too.
 
 [h1]Deleting[/h1]
 [b]Ctrl+D[/b] (or [b]Ctrl+Delete[/b]) deletes everything selected, right away. With nothing selected, it deletes the building or path you clicked (the one whose panel is open).
@@ -24,13 +24,13 @@ Select two or more buildings of the [i]same type[/i] (for example six lumber mil
 [*] It works like the game's own delete tool: buildings that can't be removed (for example with something built on top that isn't selected too) are skipped and you get the usual materials back.
 [*] [b]Tree stumps[/b] go too: click a stump, or drag a box over a cut forest, and press Ctrl+D. Logs still lying on the ground are left alone.
 [*] [b]Living trees, saplings, bushes and crops[/b], and other things builders demolish such as [b]thorns[/b], [b]blockages[/b] in old canals, natural dams and relics, are marked for demolition instead, like the demolish button in their panel: select them (click one, or drag a box) and press Ctrl+D. Builders then come and remove them; nothing is harvested. Press Ctrl+D again to unmark them. A box over a cut forest does both at once: the stumps go, the trees still standing are marked.
-[*] [b]Fields where nothing grows yet[/b] turn back into plain ground: click a marked field (for example potatoes not sown yet) and that field tile is selected; Ctrl + click adds more fields (and takes away one that's already selected), and a box over crops takes the empty tiles too. Ctrl+D (or Delete) removes the marks, like the game's cancel planting tool; anything already growing stays. Ctrl+Z marks them again. A selected empty field can also get a new crop: just pick another planting tool. And the game's duplicate key (C) works on an empty field too: it picks the planting tool for that crop or tree.
-[*] [b]No "Are you sure?" dialog.[/b] The mod turns that dialog off everywhere in the game: the demolish tools, the delete button and Delete key in the building panel, and goods piles are all removed right away.
+[*] [b]Fields where nothing grows yet[/b]: click a marked field tile (Ctrl + click for more, or a box over crops) and Ctrl+D removes the marks, like the game's cancel planting tool. Anything already growing stays; Ctrl+Z marks them again. Pick another planting tool to give them a new crop.
+[*] [b]No "Are you sure?" dialog[/b] anywhere in the game: demolish tools, the panel's delete button and goods piles all delete right away.
 [*] Deleted something by mistake? [b]Ctrl+Z[/b] brings it back, at the same spot and with its settings (works for Ctrl+D, the panel's delete button and the game's demolish tool). As long as the pile of returned materials is untouched, the building comes back finished, the pile goes away and goods that were stored in it go back in. If the beavers already carried some of it away, or it was still being built, it comes back as a construction site instead, so undo never gives anything for free.
 [/list]
 
 [h1]Copy a group[/h1]
-With a selection, press the game's [b]duplicate key[/b] (B by default) and the whole group is picked up, the buildings as they stand to each other. It follows the mouse as a preview (red where it can't be built); a click puts construction sites for all of them, platforms first, with the settings of the originals. The rotate keys turn the whole group, the tool stays open for more copies, and Esc leaves it. Buildings whose spot is taken are skipped, so nothing is ever placed for free.
+With a selection, press the game's [b]duplicate key[/b] (B by default): the whole group follows the mouse as a preview, and a click places construction sites for all of them, with the originals' settings. The rotate keys turn the group; Esc stops.
 
 [h1]Pause and other keys[/h1]
 With a selection, the game's own building keys work on [i]all[/i] selected buildings, even of different types:

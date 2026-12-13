@@ -17,6 +17,7 @@ Your forest or field changes over gradually, with no idle tiles and no manual cl
 [*] Tiles with buildings, paths or anything other than plants are refused, exactly as in the base game.
 [*] Removing a planting mark works as before.
 [*] The marks are kept in your save and stay after loading it.
+[*] [b]Hold Tab[/b] (the key that shows the stockpile amounts) to see how far each tree, bush and crop in view has grown: a small bar under it fills up as it grows. Handy to decide which ones to cut first.
 [*] With [b][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3853121906]Select & Delete[/url][/b] you can box-select a group of trees or crops and then pick the planting tool to mark all of them at once.
 [/list]
 

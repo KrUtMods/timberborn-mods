@@ -18,7 +18,9 @@ namespace SelectAndDelete;
 
 /// <summary>
 /// Group panel: when every selected building is of the same type, the game's normal panel of one of them (the
-/// "leader") opens, and whatever is changed there is applied to all the others too.
+/// "leader") opens, and whatever is changed there is applied to all the others too. When every selected object is still
+/// to be built (or a pile to pick up) but they are of different types (e.g. platforms and what stands on them), one of
+/// their panels opens and only its construction priority is passed on.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -47,7 +49,24 @@ sealed partial class SelectAndDeleteTool {
       return null;
     }
     var type = TypeKey(first);
-    return _selection.All(x => TypeKey(x) == type) ? first : null;
+    if (_selection.All(x => TypeKey(x) == type)) {
+      return first;
+    }
+    // Different types, but all things the builders still have to build (or piles to pick up): one of their panels
+    // opens, and only its construction priority is passed on to the rest.
+    return _selection.All(x => x.GetEnabledComponent<BuilderPrioritizable>() != null) ? first : null;
+  }
+
+  /// <summary>The group has different types: only the construction priority is passed on, no settings are copied.</summary>
+  bool _groupMixed;
+
+  /// <summary>The selection went from one type to several (or back) under the same leader: the group must restart.</summary>
+  internal bool GroupMixChanged =>
+      _groupLeader && _groupMixed != _selection.Any(x => x && TypeKey(x) != TypeKey(_groupLeader));
+
+  GroupState Snapshot(BlockObject leader) {
+    var state = GroupState.Of(leader);
+    return _groupMixed ? new GroupState(null, null, null, state.BuilderPriority, null, null) : state;
   }
 
   /// <summary>
@@ -68,7 +87,9 @@ sealed partial class SelectAndDeleteTool {
 
   internal void StartGroup(BlockObject leader) {
     _groupLeader = leader;
-    _groupState = GroupState.Of(leader);
+    var type = TypeKey(leader);
+    _groupMixed = _selection.Any(x => x && TypeKey(x) != type);
+    _groupState = Snapshot(leader);
   }
 
   internal void StopGroup() {
@@ -78,7 +99,7 @@ sealed partial class SelectAndDeleteTool {
   /// <summary>Takes in a change the mod itself made (mass action, undo), so it isn't applied a second time.</summary>
   void RefreshGroupState() {
     if (_groupLeader) {
-      _groupState = GroupState.Of(_groupLeader);
+      _groupState = Snapshot(_groupLeader);
     }
   }
 
@@ -94,7 +115,7 @@ sealed partial class SelectAndDeleteTool {
     if (followers.Count == 0) {
       return;
     }
-    var now = GroupState.Of(_groupLeader);
+    var now = Snapshot(_groupLeader);
     if (!now.Equals(_groupState)) {
       _pendingWhat = "group panel";
       foreach (var follower in followers) {
@@ -115,7 +136,7 @@ sealed partial class SelectAndDeleteTool {
       Report(followers.Count, "changed like the open panel");
       _groupState = now;
     }
-    if (panelClicked) {
+    if (panelClicked && !_groupMixed) {
       foreach (var follower in followers) {
         try {
           _duplicator.Duplicate(_groupLeader, follower);
@@ -124,7 +145,7 @@ sealed partial class SelectAndDeleteTool {
         }
       }
       // Copying may touch the watched values too (e.g. floodgate height): take them in without a second undo step.
-      _groupState = GroupState.Of(_groupLeader);
+      _groupState = Snapshot(_groupLeader);
     }
   }
 

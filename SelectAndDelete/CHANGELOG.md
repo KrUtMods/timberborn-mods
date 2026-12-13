@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+- Copy: a copied building whose spot was taken in the meantime is skipped. Before, it could appear finished without being paid for.
+- Fix for Building Blueprints: dragging a blueprint over paths no longer deletes them.
+- A box over buildings still to be built leaves the paths out, so their construction priority can be set together.
+- Selecting things still to be built of different types (e.g. platforms and the buildings on them) opens the panel of one of them; its construction priority is set for all of them.
+- Copy a group: with a selection, the game's duplicate key (B by default, follows your key settings) picks up all selected buildings as they stand to each other. The group follows the mouse as a preview (red where it can't be built); a click puts construction sites for all of them, lowest first (platforms before what stands on them), with the originals' settings. The rotate keys turn the whole group; the tool stays open for more copies, Esc leaves it. One click is one step in the game's own undo.
+- Piles of goods on the ground (rubble after demolishing) can be box-selected, and their pick-up priority set for all of them at once in the group panel.
+
 ## 1.0.0
 First release.
 - Drag a box on the map in normal cursor mode to select buildings; no panel opens. Ctrl + drag adds, Ctrl + click adds or (on a selected one) removes, Alt + drag removes, Shift + drag picks only the type where the drag starts, Esc or a plain click drops the selection. Also available as a tool in the Custom Tools group (with Shift + drag for one building type).

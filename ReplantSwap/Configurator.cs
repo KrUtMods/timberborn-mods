@@ -26,6 +26,7 @@ sealed class Configurator : IConfigurator {
       harmony.CreateClassProcessor(typeof(KeepMarksOnLoadPatch)).Patch();
     }
     containerDefinition.Bind<PatchLifecycle>().AsSingleton();
+    containerDefinition.Bind<GrowthOverlay>().AsSingleton();
   }
 }
 

@@ -342,7 +342,8 @@ sealed class CursorDragSelector(
   /// </summary>
   List<Vector3Int> DragFieldTiles(List<BlockObject> targets, Vector3Int start, Vector3Int end) {
     var result = new List<Vector3Int>();
-    if (_onlyType != null || targets.Any(x => !SelectAndDeleteTool.IsNatural(x) && x.GetComponent<PathSpec>() == null)) {
+    if (_onlyType != null || targets.Any(x => !SelectAndDeleteTool.IsNatural(x) && x.GetComponent<PathSpec>() == null
+                                                && !SelectAndDeleteTool.IsGoodPile(x))) {
       return result;
     }
     var size = blockService.Size;
@@ -417,7 +418,7 @@ sealed class CursorDragSelector(
         if (IsCtrlHeld && tool.SelectionCount == 0 && entitySelectionService.IsAnythingSelected) {
           // A building picked with a plain click first (its panel is open) joins the selection too.
           var picked = entitySelectionService.SelectedObject.GetComponent<BlockObject>();
-          if (picked && tool.CanSelect(picked)) {
+          if (picked && CanPick(picked)) {
             tool.ApplyDrag([picked], add: true, remove: false);
             clicked.Remove(picked);
           }
@@ -452,7 +453,7 @@ sealed class CursorDragSelector(
   void UpdateGroupPanel() {
     var leader = tool.PickGroupLeader();
     if (leader) {
-      if (leader != tool.GroupLeader) {
+      if (leader != tool.GroupLeader || tool.GroupMixChanged) {
         entitySelectionService.Select(leader);
         tool.StartGroup(leader);
         Debug.Log($"[SelectAndDelete] Group panel opened for {tool.DescribeSelectionTypes()}.");
@@ -493,17 +494,28 @@ sealed class CursorDragSelector(
     return result;
   }
 
-  bool CanPick(BlockObject blockObject) => tool.CanSelect(blockObject) || SelectAndDeleteTool.IsNatural(blockObject);
+  bool CanPick(BlockObject blockObject) =>
+      tool.CanSelect(blockObject) || SelectAndDeleteTool.IsNatural(blockObject) || SelectAndDeleteTool.IsGoodPile(blockObject);
 
   /// <summary>
-  /// What a box picks: buildings win (paths come along with them). Without buildings, trees, stumps and crops win and
-  /// paths are ignored, so a path through a forest doesn't get in the way. Only paths: the paths.
+  /// What a box picks: buildings win (paths come along with them, except when the box has buildings still to be built). Without buildings, piles of goods on the ground win
+  /// (rubble, to set their pick-up priority), then trees, stumps and crops; paths are ignored, so a path through a
+  /// forest doesn't get in the way. Only paths: the paths.
   /// </summary>
   List<BlockObject> Targets(IEnumerable<BlockObject> blockObjects) {
     var all = blockObjects.ToList();
     var buildings = all.Where(tool.CanSelect).ToList();
     if (buildings.Any(x => x.GetComponent<PathSpec>() == null)) {
+      // Buildings still to be built in the box: leave the paths out, so the selection is only construction sites and
+      // their construction priority can be set for all of them at once in the group panel.
+      if (buildings.Any(x => x.GetComponent<PathSpec>() == null && !x.IsFinished)) {
+        return buildings.Where(x => x.GetComponent<PathSpec>() == null).ToList();
+      }
       return buildings;
+    }
+    var piles = all.Where(SelectAndDeleteTool.IsGoodPile).ToList();
+    if (piles.Count > 0) {
+      return piles;
     }
     var plants = all.Where(SelectAndDeleteTool.IsNatural).ToList();
     return plants.Count > 0 ? plants : buildings;

@@ -15,6 +15,7 @@ using Timberborn.EntitySystem;
 using Timberborn.Demolishing;
 using Timberborn.Hauling;
 using Timberborn.PrioritySystem;
+using Timberborn.RecoveredGoodSystem;
 using Timberborn.WaterBuildings;
 using Timberborn.WorkSystem;
 using UnityEngine;
@@ -41,6 +42,7 @@ sealed partial class SelectAndDeleteTool {
   const string DecreaseWorkersKey = "DecreaseWorkers";
   const string ToggleHaulingPriorityKey = "ToggleHaulingPriority";
   const string DuplicateSettingsKey = "DuplicateSettings";
+  const string DuplicateObjectKey = "DuplicateObject";
 
   /// <summary>
   /// The keys the mod applies to the whole selection. While the group panel is open, the panel's own buttons for these
@@ -49,7 +51,7 @@ sealed partial class SelectAndDeleteTool {
   internal static readonly HashSet<string> MassActionKeys = [
       PauseKey, IncreaseBuildersPriorityKey, DecreaseBuildersPriorityKey, IncreaseWorkplacePriorityKey,
       DecreaseWorkplacePriorityKey, IncreaseWorkersKey, DecreaseWorkersKey, ToggleHaulingPriorityKey,
-      DuplicateSettingsKey,
+      DuplicateSettingsKey, DuplicateObjectKey,
   ];
 
   const string ActionDoneLocKey = "SelectAndDelete.Action.Done";
@@ -57,6 +59,7 @@ sealed partial class SelectAndDeleteTool {
   Duplicator _duplicator;
   BlockObjectPlacerService _blockObjectPlacerService;
   BlockValidator _blockValidator;
+  GroupCopyTool _groupCopyTool;
 
   readonly HashSet<string> _missingKeys = [];
   readonly Dictionary<BaseComponent, Action> _pendingUndo = new();
@@ -68,10 +71,12 @@ sealed partial class SelectAndDeleteTool {
   [Inject]
   public void InjectSelectionActionDependencies(Duplicator duplicator,
                                                 BlockObjectPlacerService blockObjectPlacerService,
-                                                BlockValidator blockValidator) {
+                                                BlockValidator blockValidator,
+                                                GroupCopyTool groupCopyTool) {
     _duplicator = duplicator;
     _blockObjectPlacerService = blockObjectPlacerService;
     _blockValidator = blockValidator;
+    _groupCopyTool = groupCopyTool;
   }
 
   /// <summary>
@@ -81,6 +86,13 @@ sealed partial class SelectAndDeleteTool {
   internal static bool IsNatural(BlockObject blockObject) =>
       IsPlant(blockObject)
       || blockObject && blockObject.GetComponent<BuildingSpec>() == null && blockObject.GetComponent<Demolishable>() != null;
+
+  /// <summary>
+  /// A pile of goods lying on the ground (rubble left after demolishing, for example). It can be selected and its pick-up
+  /// priority set for many piles at once (the group panel or the builders' priority keys); it is never deleted.
+  /// </summary>
+  internal static bool IsGoodPile(BlockObject blockObject) =>
+      blockObject && blockObject.GetComponent<RecoveredGoodStack>() != null;
 
   /// <summary>
   /// A living plant (tree, sapling, bush, crop; not a stump) that can be marked for demolition: Ctrl+D marks it instead
@@ -150,6 +162,11 @@ sealed partial class SelectAndDeleteTool {
       ToggleHaulingPriority();
     } else if (KeyDown(DuplicateSettingsKey) && ActionSourceObject && !InputService.MouseOverUI) {
       CopySettingsFrom(ActionSourceObject);
+    } else if (KeyDown(DuplicateObjectKey) && !InputService.MouseOverUI && _groupCopyTool.CanCopy(_selection)) {
+      // The game's "duplicate" key: copy the whole selected group and place it somewhere else.
+      var group = _selection.ToList();
+      ClearSelection();
+      _groupCopyTool.Start(group);
     } else {
       return false;
     }

@@ -6,9 +6,9 @@ Manage many buildings at once, the way you would in other city builders: drag a 
 [list]
 [*] [b]Ctrl + click[/b] adds a building, one by one if you like; Ctrl + click on a selected one takes it away again, like in Windows. [b]Ctrl + drag[/b] adds a whole box.
 [*] [b]Alt + drag[/b] removes a box (Alt + click works too, but isn't needed).
-[*] [b]Shift + drag[/b] picks only the type of building (or plant) where you start the drag, for example all lumber mills in a busy district.
+[*] [b]Shift + drag[/b] picks only the type of building (or plant) where you start the drag, for example all lumber mills in a busy district. It leaves out what's underneath: drag along the upper row of a levee to get just that row.
 [*] A plain click still opens the building panel as usual (and drops the selection). [b]Esc[/b] drops it too.
-[*] Uneven ground is fine: a box also takes buildings one level above and below.
+[*] Uneven ground is fine: a box also takes buildings one level above and below, and all that they stand on.
 [/list]
 [b]Construction sites of different types[/b] (platforms and what stands on them, for example) work too: the panel of one of them opens, and the construction priority you set there goes to all of them. A box over buildings still to be built leaves the paths out, so this works even with paths in the way.
 [b]Piles of goods on the ground[/b] (the rubble left after tearing something down) can be selected the same way: drag a box over them. The panel of one pile opens, and its pick-up priority is set for all of them at once. Piles are never deleted by the mod.

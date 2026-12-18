@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+- Clicking a single building is easier: a small slip of the mouse while clicking no longer starts a selection box. A box starts once the mouse has clearly moved to another tile with the button held (a quick, longer drag still starts it at once).
+- Shift + drag (only the type where you start) no longer takes what's underneath: Shift + drag along the upper row of a levee selects just that row.
+- A normal box takes everything the selected buildings stand on, down to the ground, so whole stacks can be copied. Before, it only reached one level down, so how much of a tall levee you got depended on where you started.
+- A box over a dam whose end stands on a ledge or cliff edge also takes the top levees there.
+
 ## 1.1.0
 - Copy: a copied building whose spot was taken in the meantime is skipped. Before, it could appear finished without being paid for.
 - Fix for Building Blueprints: dragging a blueprint over paths no longer deletes them.

@@ -65,6 +65,18 @@ sealed class CursorDragSelector(
   /// </summary>
   const int ExtraLevels = 1;
 
+  /// <summary>
+  /// The game's picker calls it a box as soon as the mouse moves a single pixel (or the camera glides), so clicks became
+  /// drags. A drag must move this far from where the button was pressed, in pixels on a 1080p screen...
+  /// </summary>
+  const float MinDragPixels = 10f;
+
+  /// <summary>...and the button must have been held this long...</summary>
+  const float MinDragSeconds = 0.15f;
+
+  /// <summary>...unless the mouse moved so far that it can't be a click (a quick flick over a few buildings).</summary>
+  const float QuickDragPixels = 40f;
+
   static CursorDragSelector _instance;
 
   SelectAndDeleteTool Tool => tool;
@@ -74,6 +86,8 @@ sealed class CursorDragSelector(
   BlockObjectSelectionDrawer _drawer;
 
   bool _dragging;
+  Vector2 _pressPosition;
+  float _pressTime;
   bool _addMode;
   bool _removeMode;
   BlockObject _hoverForType;
@@ -251,11 +265,15 @@ sealed class CursorDragSelector(
 
   /// <returns><c>true</c> if the input was consumed.</returns>
   /// <remarks>
-  /// The game's area picker runs every frame, exactly as in the selection tools. As long as the mouse stays on the
-  /// tile where it was pressed it's a click and the cursor tool gets the input as usual; once it moves to another tile
-  /// with the button held, it's a drag and the input is ours until the button is released.
+  /// The game's area picker runs every frame, exactly as in the selection tools. Until <see cref="IsRealDrag"/> says
+  /// otherwise a press is a click and the cursor tool gets the input as usual; after that it's a drag and the input is
+  /// ours until the button is released.
   /// </remarks>
   bool ProcessInput() {
+    if (inputService.MainMouseButtonDown) {
+      _pressPosition = inputService.MousePosition;
+      _pressTime = Time.unscaledTime;
+    }
     tool.DrawFieldTiles(_dragging ? _dragFieldTiles : null);
     if (!_dragging && tool.ProcessUndoKey()) {
       return true;
@@ -382,6 +400,17 @@ sealed class CursorDragSelector(
     return null;
   }
 
+  /// <summary>Tells a drag from a click where the mouse slipped a little: it has to reach another tile, too.</summary>
+  bool IsRealDrag(Vector3Int start, Vector3Int end) {
+    if (start.x == end.x && start.y == end.y) {
+      return false;
+    }
+    var scale = Mathf.Max(1f, Screen.height / 1080f);
+    var distance = Vector2.Distance(inputService.MousePosition, _pressPosition) / scale;
+    return distance >= QuickDragPixels
+        || distance >= MinDragPixels && Time.unscaledTime - _pressTime >= MinDragSeconds;
+  }
+
   void Preview(IEnumerable<BlockObject> blockObjects, Vector3Int start, Vector3Int end,
                bool selectionStarted, bool selectingArea) {
     if (!selectionStarted || !selectingArea) {
@@ -390,6 +419,9 @@ sealed class CursorDragSelector(
       _hoverForType = blockObjects.FirstOrDefault(CanPick);
       _drawer.StopDrawing();
       return;
+    }
+    if (!_dragging && !IsRealDrag(start, end)) {
+      return; // Still a click. The object under the mouse stays the one that was pressed.
     }
     if (!_dragging) {
       // It's a drag, not a click: close the panel the press may have opened. Modifiers count from here on.
@@ -410,6 +442,10 @@ sealed class CursorDragSelector(
     var wasDragging = _dragging;
     StopDrag();
     if (!wasDragging || !selectingArea) {
+      if (selectingArea) {
+        // A click where the mouse slipped: the game's picker made it a box, but only what was pressed counts.
+        blockObjects = _hoverForType ? [_hoverForType] : [];
+      }
       if (IsCtrlHeld || IsAltHeld) {
         // Ctrl + click toggles the building, plant or field tile under the mouse: added if it isn't selected, taken
         // away if it is (like Ctrl + click in Windows). Alt + click only takes away.
@@ -471,17 +507,38 @@ sealed class CursorDragSelector(
   }
 
   /// <summary>The picked objects plus those in the same box on nearby levels (see <see cref="ExtraLevels"/>).</summary>
+  /// <remarks>
+  /// A normal box takes everything underneath too, down to the ground, so a whole stack can be copied. With Shift it doesn't: a tile where
+  /// something was picked already adds nothing, and a drag that starts on something stacked on a building (the upper row
+  /// of a levee) stays on its level.
+  /// <para>
+  /// The box reaches up to the highest level something was picked on. The end of a dam often stands on a ledge, where
+  /// the level the drag started on is inside the rock: the game's picker finds nothing there to stack upwards from.
+  /// </para>
+  /// </remarks>
   IEnumerable<BlockObject> WithOtherLevels(IEnumerable<BlockObject> picked, Vector3Int start, Vector3Int end) {
     var result = new HashSet<BlockObject>(picked);
+    var pickedTiles = new HashSet<Vector2Int>();
+    if (_onlyType != null) {
+      if (blockService.GetObjectsAt(start + Vector3Int.back).Any(x => x && tool.CanSelect(x) && !result.Contains(x))) {
+        return result;
+      }
+      pickedTiles.UnionWith(
+          result.SelectMany(x => x.PositionedBlocks.GetOccupiedBlocks()).Select(x => (Vector2Int) x.Coordinates));
+    }
     var size = blockService.Size;
     var minX = Mathf.Max(0, Mathf.Min(start.x, end.x));
     var maxX = Mathf.Min(size.x - 1, Mathf.Max(start.x, end.x));
     var minY = Mathf.Max(0, Mathf.Min(start.y, end.y));
     var maxY = Mathf.Min(size.y - 1, Mathf.Max(start.y, end.y));
     var minZ = Mathf.Max(0, Mathf.Min(start.z, end.z) - ExtraLevels);
-    var maxZ = Mathf.Min(size.z - 1, Mathf.Max(start.z, end.z) + ExtraLevels);
+    var topPicked = result.Select(x => x.CoordinatesAtBaseZ.z).DefaultIfEmpty(0).Max();
+    var maxZ = Mathf.Min(size.z - 1, Mathf.Max(Mathf.Max(start.z, end.z) + ExtraLevels, topPicked));
     for (var x = minX; x <= maxX; x++) {
       for (var y = minY; y <= maxY; y++) {
+        if (pickedTiles.Contains(new Vector2Int(x, y))) {
+          continue;
+        }
         for (var z = minZ; z <= maxZ; z++) {
           foreach (var blockObject in blockService.GetObjectsAt(new Vector3Int(x, y, z))) {
             if (blockObject && CanPick(blockObject)) {
@@ -491,7 +548,49 @@ sealed class CursorDragSelector(
         }
       }
     }
+    AddStacked(result);
+    if (_onlyType == null) {
+      AddSupports(result);
+    }
     return result;
+  }
+
+  /// <summary>Adds what stands on the given objects, as the game's picker does for the level the drag started on.</summary>
+  void AddStacked(HashSet<BlockObject> blockObjects) {
+    var queue = new Queue<BlockObject>(blockObjects);
+    while (queue.Count > 0) {
+      foreach (var block in queue.Dequeue().PositionedBlocks.GetOccupiedBlocks()) {
+        if (!block.Stackable.IsStackable()) {
+          continue;
+        }
+        var above = block.Coordinates + Vector3Int.forward;
+        foreach (var stacked in blockService.GetObjectsAt(above)) {
+          if (stacked && CanPick(stacked) && stacked.PositionedBlocks.GetBlock(above).IsFoundationBlock
+              && blockObjects.Add(stacked)) {
+            queue.Enqueue(stacked);
+          }
+        }
+      }
+    }
+  }
+
+  /// <summary>Adds the buildings the given ones stand on, and what those stand on, down to the ground.</summary>
+  void AddSupports(HashSet<BlockObject> blockObjects) {
+    var queue = new Queue<BlockObject>(blockObjects);
+    while (queue.Count > 0) {
+      foreach (var block in queue.Dequeue().PositionedBlocks.GetOccupiedBlocks()) {
+        if (!block.IsFoundationBlock) {
+          continue;
+        }
+        var below = block.Coordinates + Vector3Int.back;
+        foreach (var support in blockService.GetObjectsAt(below)) {
+          if (support && tool.CanSelect(support) && support.PositionedBlocks.GetBlock(below).Stackable.IsStackable()
+              && blockObjects.Add(support)) {
+            queue.Enqueue(support);
+          }
+        }
+      }
+    }
   }
 
   bool CanPick(BlockObject blockObject) =>

@@ -1,0 +1,8 @@
+{
+  "KeyBindingSpec": {
+    "Id": "SelectAndDelete-MoveUnbuilt",
+    "GroupId": "IgorZ-CustomTools-BindingsGroupId",
+    "LocKey": "SelectAndDelete.KeyBinding.Move",
+    "Order": 15
+  }
+}

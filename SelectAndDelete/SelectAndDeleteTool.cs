@@ -167,10 +167,12 @@ sealed partial class SelectAndDeleteTool : AbstractLockingTool {
   protected override void OnObjectAction(BlockObject blockObject) {
     if (_removeMode) {
       if (_selection.Remove(blockObject)) {
-        _highlighter.UnhighlightSecondary(blockObject);
+        _highlighter.UnhighlightPrimary(blockObject);
       }
     } else if (_selection.Add(blockObject)) {
-      _highlighter.HighlightSecondary(blockObject, SelectionColor);
+      // Primary: the game colours the whole power network of an open panel with the secondary highlight, which hid ours
+      // on power shafts, so selected ones looked as if they weren't.
+      _highlighter.HighlightPrimary(blockObject, SelectionColor);
     }
   }
 
@@ -180,6 +182,9 @@ sealed partial class SelectAndDeleteTool : AbstractLockingTool {
 
   /// <summary>Tells if the object is in the selection.</summary>
   internal bool IsSelected(BlockObject blockObject) => _selection.Contains(blockObject);
+
+  /// <summary>The selected object if exactly one is selected, otherwise null.</summary>
+  internal BlockObject OnlySelected => SelectionCount == 1 ? _selection.FirstOrDefault() : null;
 
   /// <summary>Tells if the object can be part of the selection. Used by the map drag selection too.</summary>
   internal bool CanSelect(BlockObject blockObject) => IsDeletableBuilding(blockObject);
@@ -315,7 +320,7 @@ sealed partial class SelectAndDeleteTool : AbstractLockingTool {
   internal void ClearSelection() {
     foreach (var blockObject in _selection) {
       if (blockObject) {
-        _highlighter.UnhighlightSecondary(blockObject);
+        _highlighter.UnhighlightPrimary(blockObject);
       }
     }
     _selection.Clear();

@@ -18,9 +18,9 @@ namespace SelectAndDelete;
 
 /// <summary>
 /// Group panel: when every selected building is of the same type, the game's normal panel of one of them (the
-/// "leader") opens, and whatever is changed there is applied to all the others too. When every selected object is still
-/// to be built (or a pile to pick up) but they are of different types (e.g. platforms and what stands on them), one of
-/// their panels opens and only its construction priority is passed on.
+/// "leader") opens, and whatever is changed there is applied to all the others too. When they are of different types and
+/// two or more are still to be built (or piles to pick up, or plants marked for removal), one of their panels opens and
+/// only its construction priority is passed on, to those that have one.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -45,24 +45,42 @@ sealed partial class SelectAndDeleteTool {
       return null;
     }
     var first = _selection.First();
-    if (IsNatural(first)) {
+    var prioritized = _selection.Where(x => x.GetEnabledComponent<BuilderPrioritizable>() != null).ToList();
+    if (!IsMixedWith(first)) {
+      // One type, some finished and some still to be built: a finished building has no construction priority, so its
+      // panel is only the better one when it has settings of its own and most of them are finished.
+      var useUnfinished = prioritized.Count > 0 && (prioritized.Count * 2 >= _selection.Count || !HasSettings(first));
+      return useUnfinished ? prioritized[0] : first;
+    }
+    // Different types, or plants: one of those with a construction priority opens. A box takes everything the selected
+    // buildings stand on, so there are often finished ones among them; they just don't take part.
+    if (prioritized.Count < 2) {
       return null;
     }
-    var type = TypeKey(first);
-    if (_selection.All(x => TypeKey(x) == type)) {
-      return first;
-    }
-    // Different types, but all things the builders still have to build (or piles to pick up): one of their panels
-    // opens, and only its construction priority is passed on to the rest.
-    return _selection.All(x => x.GetEnabledComponent<BuilderPrioritizable>() != null) ? first : null;
+    return _groupLeader && prioritized.Contains(_groupLeader) ? _groupLeader : prioritized[0];
   }
+
+  static bool HasSettings(BlockObject blockObject) =>
+      blockObject.GetComponent<Workplace>() != null || blockObject.GetComponent<Floodgate>() != null
+      || blockObject.GetComponent<HaulPrioritizable>() != null;
+
+  /// <summary>Only the construction priority can be shared: other types are selected too, or it's plants.</summary>
+  bool IsMixedWith(BlockObject leader) {
+    var type = TypeKey(leader);
+    return _selection.Any(x => x && (IsNatural(x) || TypeKey(x) != type));
+  }
+
+  /// <summary>The open group panel shows one type of building: its followers are full copies, not only in priority.</summary>
+  internal bool GroupHasOneType => _groupLeader && !_groupMixed;
+
+  /// <summary>The other buildings of the open group panel.</summary>
+  internal IEnumerable<BlockObject> GroupFollowers => _selection.Where(x => x && x != _groupLeader);
 
   /// <summary>The group has different types: only the construction priority is passed on, no settings are copied.</summary>
   bool _groupMixed;
 
   /// <summary>The selection went from one type to several (or back) under the same leader: the group must restart.</summary>
-  internal bool GroupMixChanged =>
-      _groupLeader && _groupMixed != _selection.Any(x => x && TypeKey(x) != TypeKey(_groupLeader));
+  internal bool GroupMixChanged => _groupLeader && _groupMixed != IsMixedWith(_groupLeader);
 
   GroupState Snapshot(BlockObject leader) {
     var state = GroupState.Of(leader);
@@ -87,8 +105,7 @@ sealed partial class SelectAndDeleteTool {
 
   internal void StartGroup(BlockObject leader) {
     _groupLeader = leader;
-    var type = TypeKey(leader);
-    _groupMixed = _selection.Any(x => x && TypeKey(x) != type);
+    _groupMixed = IsMixedWith(leader);
     _groupState = Snapshot(leader);
   }
 
@@ -116,7 +133,10 @@ sealed partial class SelectAndDeleteTool {
       return;
     }
     var now = Snapshot(_groupLeader);
-    if (!now.Equals(_groupState)) {
+    var change = now.ChangedFrom(_groupState);
+    if (change.Equals(default)) {
+      _groupState = now; // E.g. the leader was finished: it lost its priority and got workers, but nobody changed them.
+    } else {
       _pendingWhat = "group panel";
       foreach (var follower in followers) {
         BeginUndo(GroupComponents(follower));
@@ -130,7 +150,7 @@ sealed partial class SelectAndDeleteTool {
         }
       };
       foreach (var follower in followers) {
-        now.ApplyTo(follower);
+        change.ApplyTo(follower);
       }
       CommitUndo();
       Report(followers.Count, "changed like the open panel");
@@ -165,6 +185,15 @@ sealed partial class SelectAndDeleteTool {
   readonly record struct GroupState(
       bool? Paused, int? Workers, Priority? WorkplacePriority, Priority? BuilderPriority, bool? Hauling,
       float? FloodgateHeight) {
+
+    /// <summary>Only the settings the leader had before too and that have another value now.</summary>
+    public GroupState ChangedFrom(GroupState before) => new(
+        Changed(Paused, before.Paused), Changed(Workers, before.Workers),
+        Changed(WorkplacePriority, before.WorkplacePriority), Changed(BuilderPriority, before.BuilderPriority),
+        Changed(Hauling, before.Hauling), Changed(FloodgateHeight, before.FloodgateHeight));
+
+    static T? Changed<T>(T? now, T? before) where T : struct =>
+        now.HasValue && before.HasValue && !now.Value.Equals(before.Value) ? now : null;
 
     public static GroupState Of(BlockObject blockObject) {
       var pausable = blockObject.GetEnabledComponent<PausableBuilding>();

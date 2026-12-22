@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using Timberborn.AreaSelectionSystem;
+using Timberborn.EntitySystem;
+using Timberborn.LevelVisibilitySystem;
 using Timberborn.AreaSelectionSystemUI;
 using Timberborn.BlockSystem;
 using Timberborn.CameraSystem;
@@ -50,13 +52,17 @@ sealed class CursorDragSelector(
     InputService inputService, EntitySelectionService entitySelectionService, EventBus eventBus, IBlockService blockService,
     PlantingService plantingService, PlantingAreaValidator plantingAreaValidator,
     TerrainPicker terrainPicker, CameraService cameraService, ToolButtonService toolButtonService, ToolService toolService,
+    SelectableObjectRaycaster selectableObjectRaycaster,
     AreaBlockObjectPickerFactory areaBlockObjectPickerFactory,
-    BlockObjectSelectionDrawerFactory blockObjectSelectionDrawerFactory, SelectAndDeleteTool tool)
+    BlockObjectSelectionDrawerFactory blockObjectSelectionDrawerFactory, EntityRegistry entityRegistry,
+    ILevelVisibilityService levelVisibilityService, SelectAndDeleteTool tool)
     : ILoadableSingleton, IUnloadableSingleton {
 
   const string HarmonyId = "Timberborn.KrUt.SelectAndDelete.CursorDrag";
   const string CancelKey = "Cancel";
   const string DuplicateObjectKey = "DuplicateObject";
+  const string RotateClockwiseKey = "RotateClockwise";
+  const string RotateCounterclockwiseKey = "RotateCounterclockwise";
 
 
   /// <summary>
@@ -77,7 +83,13 @@ sealed class CursorDragSelector(
   /// <summary>...unless the mouse moved so far that it can't be a click (a quick flick over a few buildings).</summary>
   const float QuickDragPixels = 40f;
 
+  /// <summary>Two plain clicks on the same object within this time are a double-click.</summary>
+  const float DoubleClickSeconds = 0.4f;
+
   static CursorDragSelector _instance;
+
+  BlockObject _clickedOnce;
+  float _clickedOnceTime;
 
   SelectAndDeleteTool Tool => tool;
 
@@ -88,11 +100,22 @@ sealed class CursorDragSelector(
   bool _dragging;
   Vector2 _pressPosition;
   float _pressTime;
+  bool _pressCtrl;
+  bool _pressAlt;
+
+  /// <summary>The building or plant whose panel was open when the button was pressed (the game selects on the press).</summary>
+  BlockObject _pressSelected;
   bool _addMode;
   bool _removeMode;
   BlockObject _hoverForType;
   List<Vector3Int> _dragFieldTiles;
   string _onlyType;
+
+  /// <summary>The building last added with a click: Shift + click selects from here.</summary>
+  BlockObject _lastClicked;
+
+  /// <summary>Set while a Shift + click is going on: the building it selects from.</summary>
+  BlockObject _rangeAnchor;
 
   public void Load() {
     _picker = areaBlockObjectPickerFactory.CreatePickingUpwards();
@@ -273,12 +296,22 @@ sealed class CursorDragSelector(
     if (inputService.MainMouseButtonDown) {
       _pressPosition = inputService.MousePosition;
       _pressTime = Time.unscaledTime;
+      // The modifiers count from the press: letting go of Ctrl a moment before the button made it a plain click, which
+      // drops the selection.
+      _pressCtrl = IsCtrlHeld;
+      _pressAlt = IsAltHeld;
+      _pressSelected = entitySelectionService.IsAnythingSelected
+          ? entitySelectionService.SelectedObject.GetComponent<BlockObject>() : null;
+      _rangeAnchor = IsShiftHeld && !_pressCtrl && !_pressAlt && !inputService.MouseOverUI ? FindRangeAnchor() : null;
     }
     tool.DrawFieldTiles(_dragging ? _dragFieldTiles : null);
     if (!_dragging && tool.ProcessUndoKey()) {
       return true;
     }
     if (!_dragging && inputService.IsKeyDown(DuplicateObjectKey) && PickPlantingToolOfField()) {
+      return true;
+    }
+    if (!_dragging && (ProcessRotateKeys() || ProcessMoveKey())) {
       return true;
     }
     if (!_dragging && tool.SelectionCount > 0) {
@@ -291,6 +324,10 @@ sealed class CursorDragSelector(
         return true;
       }
       if (tool.ProcessSelectionKeys()) {
+        if (tool.HasNaturalSelected) {
+          // Plants were marked for removal (or unmarked): they have a priority now (or not any more).
+          UpdateGroupPanel();
+        }
         return true;
       }
     }
@@ -304,8 +341,9 @@ sealed class CursorDragSelector(
       }
     }
     var wasDragging = _dragging;
-    // With Ctrl/Alt held, mouse clicks on the map are ours (add/remove), so the game doesn't open a building panel.
-    var modifierClick = (IsCtrlHeld || IsAltHeld) && !inputService.MouseOverUI
+    // With Ctrl/Alt held, mouse clicks on the map are ours (add/remove), so the game doesn't open a building panel. The
+    // same goes for Shift + click when there is a building to select from.
+    var modifierClick = (IsCtrlHeld || IsAltHeld || _pressCtrl || _pressAlt || _rangeAnchor) && !inputService.MouseOverUI
         && (inputService.MainMouseButtonDown || inputService.MainMouseButtonHeld || inputService.MainMouseButtonUp);
     // The game's box picker remembers a camera rotation that started before the mouse was pressed, and forgets it only
     // when it sees the rotate button released. Released while the picker wasn't running (another tool, a panel key), it
@@ -315,6 +353,46 @@ sealed class CursorDragSelector(
     }
     _picker.PickBlockObjects<BlockObject>(Preview, Action, StopDrag, CanPick);
     return wasDragging || _dragging || modifierClick;
+  }
+
+  /// <summary>The one building the keys for a single building act on: the only selected one, or the one whose panel is open.</summary>
+  BlockObject SingleBuilding() {
+    var blockObject = tool.OnlySelected;
+    if (!blockObject && tool.SelectionCount == 0 && entitySelectionService.IsAnythingSelected) {
+      blockObject = entitySelectionService.SelectedObject.GetComponent<BlockObject>();
+    }
+    return blockObject && tool.CanSelect(blockObject) ? blockObject : null;
+  }
+
+  /// <summary>The game's rotate keys turn the building whose panel is open, where it stands.</summary>
+  bool ProcessRotateKeys() {
+    var clockwise = inputService.IsKeyDown(RotateClockwiseKey);
+    if (!clockwise && !inputService.IsKeyDown(RotateCounterclockwiseKey)) {
+      return false;
+    }
+    var building = SingleBuilding();
+    if (!building) {
+      return false;
+    }
+    var turned = tool.TurnInPlace(building, clockwise);
+    if (turned) {
+      tool.ClearSelection();
+      entitySelectionService.Select(turned);
+    }
+    return true;
+  }
+
+  /// <summary>The move key (unbound until the player picks one) picks up construction sites that got no material yet.</summary>
+  bool ProcessMoveKey() {
+    if (!tool.MoveKeyDown) {
+      return false;
+    }
+    var building = SingleBuilding();
+    if (!tool.StartMove(building ? [building] : [])) {
+      return false;
+    }
+    entitySelectionService.Unselect();
+    return true;
   }
 
   /// <summary>
@@ -345,12 +423,12 @@ sealed class CursorDragSelector(
     return true;
   }
 
-  /// <summary>The empty field tile under the mouse, or null.</summary>
+  /// <summary>The field tile under the mouse (empty, or the ground under a plant), or null.</summary>
   List<Vector3Int> HoveredFieldPatch() {
     if (inputService.MouseOverUI) {
       return null;
     }
-    var tile = HoveredEmptyField();
+    var tile = HoveredField(tool.IsField);
     return tile.HasValue ? tool.FieldPatch(tile.Value) : null;
   }
 
@@ -385,7 +463,9 @@ sealed class CursorDragSelector(
   }
 
   /// <summary>The marked, still empty planting tile under the mouse, if any.</summary>
-  Vector3Int? HoveredEmptyField() {
+  Vector3Int? HoveredEmptyField() => HoveredField(tool.IsEmptyField);
+
+  Vector3Int? HoveredField(System.Func<Vector3Int, bool> isField) {
     var hit = terrainPicker.PickTerrainCoordinates(cameraService.ScreenPointToRayInGridSpace(inputService.MousePosition));
     if (!hit.HasValue) {
       return null;
@@ -393,7 +473,7 @@ sealed class CursorDragSelector(
     var ground = hit.Value.Coordinates;
     // The mark sits on the tile above the ground voxel; check the hit tile too, in case the picker returns that one.
     foreach (var tile in new[] { ground + Vector3Int.forward, ground }) {
-      if (tool.IsEmptyField(tile)) {
+      if (isField(tile)) {
         return tile;
       }
     }
@@ -426,8 +506,8 @@ sealed class CursorDragSelector(
     if (!_dragging) {
       // It's a drag, not a click: close the panel the press may have opened. Modifiers count from here on.
       _dragging = true;
-      _addMode = IsCtrlHeld;
-      _removeMode = IsAltHeld;
+      _addMode = IsCtrlHeld || _pressCtrl;
+      _removeMode = IsAltHeld || _pressAlt;
       // Shift + drag: only the type of building (or plant) where the drag started.
       _onlyType = IsShiftHeld && _hoverForType ? SelectAndDeleteTool.TypeKey(_hoverForType) : null;
       entitySelectionService.Unselect();
@@ -446,12 +526,31 @@ sealed class CursorDragSelector(
         // A click where the mouse slipped: the game's picker made it a box, but only what was pressed counts.
         blockObjects = _hoverForType ? [_hoverForType] : [];
       }
-      if (IsCtrlHeld || IsAltHeld) {
+      var hitsObject = selectableObjectRaycaster.TryHitSelectableObjectIncludeTerrainStump(out var hit);
+      var hitObject = hitsObject ? hit.GetComponent<BlockObject>() : null;
+      if (hitObject && !CanPick(hitObject)) {
+        hitObject = null;
+      }
+      if (_rangeAnchor) {
+        var target = hitObject ? hitObject : Targets(blockObjects).FirstOrDefault();
+        if (target && tool.CanSelect(target)) {
+          SelectRange(_rangeAnchor, target);
+        }
+        return;
+      }
+      var ctrl = IsCtrlHeld || _pressCtrl;
+      var alt = IsAltHeld || _pressAlt;
+      if (ctrl || alt) {
         // Ctrl + click toggles the building, plant or field tile under the mouse: added if it isn't selected, taken
         // away if it is (like Ctrl + click in Windows). Alt + click only takes away.
-        var clicked = Targets(blockObjects).Take(1).ToList();
-        var field = clicked.Count == 0 ? HoveredFieldPatch() : null;
-        if (IsCtrlHeld && tool.SelectionCount == 0 && entitySelectionService.IsAnythingSelected) {
+        // What the mouse is on counts first, as for the game's own click: the box picker goes by tiles, and next to thin
+        // things like power shafts it found the neighbour, which was selected already and got taken away.
+        var clicked = hitObject ? [hitObject] : Targets(blockObjects).Take(1).ToList();
+        var field = !hitsObject && clicked.All(SelectAndDeleteTool.IsPlant) ? HoveredFieldPatch() : null;
+        if (field != null) {
+          clicked.Clear(); // The ground under a plant, not the plant.
+        }
+        if (ctrl && tool.SelectionCount == 0 && entitySelectionService.IsAnythingSelected) {
           // A building picked with a plain click first (its panel is open) joins the selection too.
           var picked = entitySelectionService.SelectedObject.GetComponent<BlockObject>();
           if (picked && CanPick(picked)) {
@@ -459,27 +558,114 @@ sealed class CursorDragSelector(
             clicked.Remove(picked);
           }
         }
-        var remove = IsAltHeld && !IsCtrlHeld
+        var remove = alt && !ctrl
             || clicked.Count > 0 && tool.IsSelected(clicked[0])
             || clicked.Count == 0 && field is { Count: > 0 } && field.All(tool.IsFieldSelected);
         tool.ApplyDrag(clicked, add: !remove, remove: remove, field);
+        if (!remove && clicked.Count > 0) {
+          _lastClicked = clicked[0];
+        }
         UpdateGroupPanel();
         return;
       }
       // A plain click: the game handles it (opens the building panel). It also ends a mass selection. On an empty
-      // field (marked, nothing growing yet) it selects that field instead.
+      // field (marked, nothing growing yet), or on the ground under a planted tree, it selects that field instead.
       tool.ClearSelection();
-      if (!blockObjects.Any()) {
+      var doubleClick = hitObject && hitObject == _clickedOnce
+          && Time.unscaledTime - _clickedOnceTime <= DoubleClickSeconds;
+      _clickedOnce = doubleClick ? null : hitObject;
+      _clickedOnceTime = Time.unscaledTime;
+      if (doubleClick) {
+        SelectAllInView(hitObject);
+        return;
+      }
+      if (!hitsObject && blockObjects.All(SelectAndDeleteTool.IsPlant)) {
         var patch = HoveredFieldPatch();
         if (patch != null) {
           tool.ApplyDrag([], add: false, remove: false, patch);
         }
+      } else if (SelectAndDeleteTool.IsPlant(hitObject) && hitObject == _pressSelected
+                 && tool.IsField(hitObject.Coordinates)) {
+        // Bushes and crops cover their whole tile, so the ground under them can't be hit: a second click on the plant
+        // whose panel is open goes through to the planting mark underneath.
+        entitySelectionService.Unselect();
+        tool.ApplyDrag([], add: false, remove: false, tool.FieldPatch(hitObject.Coordinates));
       }
       return;
     }
     var dragTargets = DragTargets(blockObjects, start, end);
     tool.ApplyDrag(dragTargets, _addMode, _removeMode, DragFieldTiles(dragTargets, start, end));
     UpdateGroupPanel();
+  }
+
+  /// <summary>What Shift + click selects from: the last clicked building of the selection, or the one whose panel is open.</summary>
+  BlockObject FindRangeAnchor() {
+    if (_lastClicked && tool.IsSelected(_lastClicked)) {
+      return _lastClicked;
+    }
+    var selected = entitySelectionService.SelectedObject;
+    var blockObject = selected ? selected.GetComponent<BlockObject>() : null;
+    return blockObject && tool.CanSelect(blockObject) ? blockObject : null;
+  }
+
+  /// <summary>
+  /// Shift + click: adds everything from one building to the other, on all levels between them, e.g. a whole stack of
+  /// vertical power shafts. If both are of the same type only that type, otherwise all buildings except paths.
+  /// </summary>
+  void SelectRange(BlockObject from, BlockObject to) {
+    var type = SelectAndDeleteTool.TypeKey(from);
+    var sameType = SelectAndDeleteTool.TypeKey(to) == type;
+    var cells = from.PositionedBlocks.GetOccupiedBlocks().Concat(to.PositionedBlocks.GetOccupiedBlocks())
+        .Select(x => x.Coordinates).ToList();
+    var min = cells.Aggregate(Vector3Int.Min);
+    var max = cells.Aggregate(Vector3Int.Max);
+    var result = new HashSet<BlockObject> { from, to };
+    for (var x = min.x; x <= max.x; x++) {
+      for (var y = min.y; y <= max.y; y++) {
+        for (var z = min.z; z <= max.z; z++) {
+          foreach (var blockObject in blockService.GetObjectsAt(new Vector3Int(x, y, z))) {
+            if (blockObject && tool.CanSelect(blockObject)
+                && (sameType ? SelectAndDeleteTool.TypeKey(blockObject) == type : blockObject.GetComponent<PathSpec>() == null)) {
+              result.Add(blockObject);
+            }
+          }
+        }
+      }
+    }
+    tool.ApplyDrag(result, add: true, remove: false);
+    _lastClicked = from;
+    UpdateGroupPanel();
+  }
+
+  /// <summary>
+  /// Double-click: selects everything of the clicked object's type that the camera shows (on screen, and not hidden by
+  /// the level slider).
+  /// </summary>
+  void SelectAllInView(BlockObject clicked) {
+    var camera = cameraService.Transform.GetComponentInChildren<Camera>();
+    if (!camera) {
+      return;
+    }
+    var type = SelectAndDeleteTool.TypeKey(clicked);
+    var result = new List<BlockObject> { clicked };
+    foreach (var entity in entityRegistry.Entities) {
+      var blockObject = entity.GetComponent<BlockObject>();
+      if (!blockObject || blockObject == clicked || !CanPick(blockObject) || SelectAndDeleteTool.TypeKey(blockObject) != type
+          || !levelVisibilityService.BlockIsVisible(blockObject.Coordinates)) {
+        continue;
+      }
+      var point = camera.WorldToViewportPoint(blockObject.Transform.position);
+      if (point.z > 0 && point.x is >= 0 and <= 1 && point.y is >= 0 and <= 1) {
+        result.Add(blockObject);
+      }
+    }
+    entitySelectionService.Unselect();
+    tool.ApplyDrag(result, add: true, remove: false);
+    _lastClicked = clicked;
+    UpdateGroupPanel();
+    if (!tool.GroupLeader && result.Count == 1) {
+      entitySelectionService.Select(clicked); // Nothing else like it in view: just the normal panel.
+    }
   }
 
   /// <summary>
@@ -597,9 +783,9 @@ sealed class CursorDragSelector(
       tool.CanSelect(blockObject) || SelectAndDeleteTool.IsNatural(blockObject) || SelectAndDeleteTool.IsGoodPile(blockObject);
 
   /// <summary>
-  /// What a box picks: buildings win (paths come along with them, except when the box has buildings still to be built). Without buildings, piles of goods on the ground win
-  /// (rubble, to set their pick-up priority), then trees, stumps and crops; paths are ignored, so a path through a
-  /// forest doesn't get in the way. Only paths: the paths.
+  /// What a box picks: buildings win (paths come along with them, except when the box has buildings still to be built). Without buildings, paths win over piles of goods on
+  /// the ground; without paths the piles win (rubble, to set their pick-up priority). Then trees, stumps and crops;
+  /// paths are ignored there, so a path through a forest doesn't get in the way. Only paths: the paths.
   /// </summary>
   List<BlockObject> Targets(IEnumerable<BlockObject> blockObjects) {
     var all = blockObjects.ToList();
@@ -614,7 +800,9 @@ sealed class CursorDragSelector(
     }
     var piles = all.Where(SelectAndDeleteTool.IsGoodPile).ToList();
     if (piles.Count > 0) {
-      return piles;
+      // A path wins over rubble: piles often lie right on the road, which was then hard to get at. Only piles:
+      // Shift + drag starting on one.
+      return buildings.Count > 0 ? buildings : piles;
     }
     var plants = all.Where(SelectAndDeleteTool.IsNatural).ToList();
     return plants.Count > 0 ? plants : buildings;

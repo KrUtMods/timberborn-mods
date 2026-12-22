@@ -457,6 +457,12 @@ sealed partial class SelectAndDeleteTool {
     public List<GoodAmount> Recovered { get; } = [];
     public List<Vector3Int> PileCoordinates { get; } = [];
 
+    /// <summary>
+    /// Set while a building is turned: its goods go straight into the new one, so no pile is dropped. Each entry drops
+    /// one of the held back piles after all.
+    /// </summary>
+    public List<Action> HeldBackDrops { get; set; }
+
     /// <summary>Set by undo when the building came back finished (its materials were taken from the pile).</summary>
     public bool CameBackFinished { get; set; }
     public BlockObject Restored { get; set; }
@@ -571,6 +577,9 @@ sealed class RecoveredGoodsTracker : ILoadableSingleton, IUnloadableSingleton {
 
   Harmony _harmony;
 
+  /// <summary>Whether the mod gets to know (and can hold back) the goods of deleted buildings.</summary>
+  public static bool IsActive => Harmony.HasAnyPatches(HarmonyId);
+
   public static void Watch(BlockObject blockObject, SelectAndDeleteTool.DeletedBuilding deleted) => Watched.AddOrUpdate(blockObject, deleted);
 
   public void Load() {
@@ -609,15 +618,22 @@ sealed class RecoveredGoodsTracker : ILoadableSingleton, IUnloadableSingleton {
     return __exception;
   }
 
-  static void AddGoodsPrefix(Vector3Int position, IEnumerable<GoodAmount> recoveredGoods) {
+  static bool AddGoodsPrefix(object __instance, MethodBase __originalMethod, Vector3Int position,
+                             IEnumerable<GoodAmount> recoveredGoods) {
     if (_current == null || recoveredGoods == null) {
       if (recoveredGoods != null) {
         Debug.Log($"[SelectAndDelete] Goods dropped at {position} by something not followed: "
                   + string.Join(", ", recoveredGoods.Select(x => $"{x.Amount} {x.GoodId}")));
       }
-      return;
+      return true;
     }
-    _current.Recovered.AddRange(recoveredGoods.ToList());
+    var goods = recoveredGoods.ToList();
+    if (_current.HeldBackDrops != null) {
+      _current.HeldBackDrops.Add(() => __originalMethod.Invoke(__instance, [position, goods]));
+      return false;
+    }
+    _current.Recovered.AddRange(goods);
     _current.PileCoordinates.Add(position);
+    return true;
   }
 }

@@ -24,6 +24,11 @@ Mod id: `Timberborn.KrUt.SelectAndDelete` · Requires Harmony, Moddable Tool Gro
 - `CursorDragSelector.cs`: drag-to-select in the game's normal cursor mode (Harmony prefix on `CursorTool.ProcessInput`,
   applied on game load and removed on leave). Clicks pass through; a drag across tiles becomes a selection box (with a minimum distance and time, `IsRealDrag`).
 - `GroupPanel.cs`, `GroupPanelUpdater.cs`: the group panel (leader's panel open, values synced to the rest).
+- `FieldSelection.cs`: planting marks as selectable tiles.
+- `TurnAndMove.cs`: turning a building where it stands and moving construction sites without material.
+- `LockedBlueprints.cs`: placing locked buildings as waiting sites until unlocked.
+- `LongerDrag.cs`: longer drags when placing rows and areas.
+- `GroupWorkers.cs`: the workers of all selected workplaces in the group panel.
 - `SkipDeleteConfirmation.cs`: Harmony patch on `DialogBoxShower.Builder` that runs the confirm action of delete prompts directly. Building Blueprints' demolish tool uses its own dialog; `CursorDragSelector` patches `DemolishBlueprintTool.AttemptDelete` by name (skipped when that mod is absent).
 - `Configurator.cs`: registers the tool and the services with the game.
 - `Mod/`: everything that ships in the mod folder: manifest, blueprints (tool, key bindings), texts, icon, thumbnail.

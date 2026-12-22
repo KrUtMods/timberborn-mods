@@ -1,0 +1,22 @@
+1.2.0
+Fixed
+- A box over a road with rubble on it selects the road instead of the piles.
+- Construction priority can be set for a mixed selection (e.g. levees and a sluice) even when finished buildings are among them.
+- Power shafts: Ctrl + click on several in a row keeps them visibly selected.
+- Building Blueprints together with UnPath: dragging a blueprint over paths no longer deletes them.
+- Clicking a single building is easier: a small slip of the mouse no longer starts a selection box.
+- A box over a dam whose end stands on a ledge also takes the top levees there.
+
+New
+- Double-click selects everything of that type in view, for example all dynamite on screen.
+- Turn a building where it stands, finished ones too: open its panel and press the game's rotate key.
+- Place buildings you haven't unlocked yet: they wait as blue blueprints. The game's duplicate key on one asks to unlock it.
+- Move construction sites that got no material yet (set a key under Settings, Key bindings, Custom Tools).
+- Longer drags: rows twice as long; platforms and levees up to 40 long and 200 tiles.
+- Shift + click selects everything between two buildings, e.g. a stack of vertical power shafts.
+- Several workplaces of one type selected: the panel shows the workers of all of them.
+- Plants marked for demolition: set the priority for many at once.
+- Click the ground under a tree, or a bush or crop two separate times, and press Ctrl+D to take the planting mark away.
+
+Changed
+- A normal box takes everything the selected buildings stand on, down to the ground, so whole stacks can be copied. Shift + drag takes just the row you drag along.

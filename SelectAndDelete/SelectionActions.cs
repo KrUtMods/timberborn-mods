@@ -87,6 +87,9 @@ sealed partial class SelectAndDeleteTool {
       IsPlant(blockObject)
       || blockObject && blockObject.GetComponent<BuildingSpec>() == null && blockObject.GetComponent<Demolishable>() != null;
 
+  /// <summary>Tells if there are plants (or other things that aren't buildings) in the selection.</summary>
+  internal bool HasNaturalSelected => _selection.Any(IsNatural);
+
   /// <summary>
   /// A pile of goods lying on the ground (rubble left after demolishing, for example). It can be selected and its pick-up
   /// priority set for many piles at once (the group panel or the builders' priority keys); it is never deleted.

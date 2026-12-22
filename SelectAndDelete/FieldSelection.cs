@@ -39,7 +39,15 @@ sealed partial class SelectAndDeleteTool {
   internal bool IsEmptyField(Vector3Int tile) =>
       _plantingService.IsResourceAt(tile) && !_blockService.GetBottomObjectAt(tile);
 
-  /// <summary>The selected empty field tiles (tiles that got planted or unmarked meanwhile are dropped).</summary>
+  /// <summary>
+  /// A tile marked for planting, empty or with only plants on it. The mark stays while a tree grows (the tile is planted
+  /// again once it's gone), so a click on the ground under a tree can take the mark away.
+  /// </summary>
+  internal bool IsField(Vector3Int tile) => _plantingService.IsResourceAt(tile) && OnlyPlantsAt(tile);
+
+  bool OnlyPlantsAt(Vector3Int tile) => _blockService.GetObjectsAt(tile).All(IsPlant);
+
+  /// <summary>The selected field tiles (tiles that were built on or unmarked meanwhile are dropped).</summary>
   internal List<Vector3Int> SelectedFieldTiles {
     get {
       PurgeFieldTiles();
@@ -47,10 +55,10 @@ sealed partial class SelectAndDeleteTool {
     }
   }
 
-  void PurgeFieldTiles() => _fieldTiles.RemoveWhere(x => !IsEmptyField(x));
+  void PurgeFieldTiles() => _fieldTiles.RemoveWhere(x => !IsField(x));
 
-  /// <summary>What a click on a field selects: that one tile, if it's an empty field.</summary>
-  internal List<Vector3Int> FieldPatch(Vector3Int start) => IsEmptyField(start) ? [start] : [];
+  /// <summary>What a click on a field selects: that one tile, if it's marked for planting.</summary>
+  internal List<Vector3Int> FieldPatch(Vector3Int start) => IsField(start) ? [start] : [];
 
   /// <summary>Tells if the field tile is in the selection.</summary>
   internal bool IsFieldSelected(Vector3Int tile) => _fieldTiles.Contains(tile);
@@ -60,7 +68,7 @@ sealed partial class SelectAndDeleteTool {
     foreach (var tile in tiles) {
       if (remove) {
         _fieldTiles.Remove(tile);
-      } else if (IsEmptyField(tile)) {
+      } else if (IsField(tile)) {
         _fieldTiles.Add(tile);
       }
     }
@@ -95,7 +103,9 @@ sealed partial class SelectAndDeleteTool {
     }
     _undoStack.Add(("field tiles unmarked", [() => {
       foreach (var (tile, resource) in tiles) {
-        if (!_plantingService.IsResourceAt(tile) && _plantingAreaValidator.CanPlant(tile, resource)) {
+        if (!_plantingService.IsResourceAt(tile)
+            && (_plantingAreaValidator.CanPlant(tile, resource)
+                || _blockService.GetBottomObjectAt(tile) && OnlyPlantsAt(tile))) {
           _plantingService.SetPlantingCoordinates(tile, resource);
         }
       }
@@ -104,7 +114,7 @@ sealed partial class SelectAndDeleteTool {
       _undoStack.RemoveAt(0);
     }
     Report(tiles.Count, "field tiles unmarked");
-    Debug.Log($"[SelectAndDelete] Unmarked {tiles.Count} empty field tiles.");
+    Debug.Log($"[SelectAndDelete] Unmarked {tiles.Count} field tiles.");
     return tiles.Count;
   }
 }

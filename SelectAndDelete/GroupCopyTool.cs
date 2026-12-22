@@ -44,6 +44,8 @@ sealed class GroupCopyTool(
   const string PlacedSound = "UI.BlockObjectPlaced";
   const string TitleLocKey = "SelectAndDelete.Copy.Title";
   const string HintLocKey = "SelectAndDelete.Copy.Hint";
+  const string MoveTitleLocKey = "SelectAndDelete.Move.Title";
+  const string MoveHintLocKey = "SelectAndDelete.Move.Hint";
 
   sealed class Item {
     public BlockObject Source;
@@ -60,12 +62,19 @@ sealed class GroupCopyTool(
   Vector3Int? _lastBase;
   bool _active;
 
+  /// <summary>Set when the group is moved, not copied: one click, and the originals go away.</summary>
+  Func<BlockObject, bool> _canMove;
+
   /// <summary>Can these objects be copied? True if at least one of them is a building the game can place.</summary>
   public bool CanCopy(IEnumerable<BlockObject> objects) => objects.Any(x => PlacerFor(x) != null);
 
   /// <summary>Picks up the buildings among <paramref name="objects"/> and opens the tool with them.</summary>
   /// <returns><c>false</c> if there was nothing to copy.</returns>
-  public bool Start(IEnumerable<BlockObject> objects) {
+  /// <param name="canMove">
+  /// Moves the group instead of copying it. Asked again for each building right before it is moved, since the beavers may
+  /// have brought materials in the meantime.
+  /// </param>
+  public bool Start(IEnumerable<BlockObject> objects, Func<BlockObject, bool> canMove = null) {
     var sources = objects.Where(x => PlacerFor(x) != null).ToList();
     if (sources.Count == 0) {
       return false;
@@ -96,7 +105,8 @@ sealed class GroupCopyTool(
     }
     Normalize();
     toolService.SwitchTool(this);
-    Debug.Log($"[SelectAndDelete] Copy: {_items.Count} buildings picked up.");
+    _canMove = canMove;
+    Debug.Log($"[SelectAndDelete] {(_canMove != null ? "Move" : "Copy")}: {_items.Count} buildings picked up.");
     return true;
   }
 
@@ -115,7 +125,22 @@ sealed class GroupCopyTool(
   }
 
   public ToolDescription DescribeTool() =>
-      new ToolDescription.Builder(loc.T(TitleLocKey, _items.Count)).AddSection(loc.T(HintLocKey)).Build();
+      new ToolDescription.Builder(loc.T(_canMove != null ? MoveTitleLocKey : TitleLocKey, _items.Count))
+          .AddSection(loc.T(_canMove != null ? MoveHintLocKey : HintLocKey)).Build();
+
+  /// <summary>Whether the game would let a building be built there now, checked with a preview like when placing.</summary>
+  internal bool IsPlacementValid(BlockObjectSpec spec, PlaceableBlockObjectSpec placeable, Placement placement) {
+    var item = new Item { Spec = spec, Current = placement, Preview = previewFactory.Create(placeable) };
+    try {
+      return StillValid(item);
+    } finally {
+      previewShower.HidePreviews([item.Preview]);
+      UnityEngine.Object.Destroy(item.Preview.GameObject);
+    }
+  }
+
+  internal void PlayCantDoSound() => soundController.PlayCantDoSound();
+  internal void PlayPlacedSound() => soundController.PlaySound(PlacedSound);
 
   #endregion
 
@@ -237,12 +262,14 @@ sealed class GroupCopyTool(
 
   void Place() {
     var toPlace = _items.Where(x => x.Valid).OrderBy(x => x.Current.Coordinates.z).ToList();
-    if (toPlace.Count == 0) {
+    if (toPlace.Count == 0
+        || _canMove != null && (toPlace.Count < _items.Count || !_items.All(x => x.Source && _canMove(x.Source)))) {
       soundController.PlayCantDoSound();
       return;
     }
     RemoveFromServices();
     var placed = 0;
+    var moved = new List<BlockObject>();
     foreach (var item in toPlace) {
       // Check again right before placing: what was placed just before (or anything else since the preview was drawn)
       // can make the spot invalid. The game creates the building before it checks the spot, and a failed check left
@@ -258,14 +285,24 @@ sealed class GroupCopyTool(
         }
         item.Placer.Place(builder, item.Current);
         placed++;
+        moved.Add(item.Source);
       } catch (Exception e) {
         Debug.LogWarning($"[SelectAndDelete] Copy: placing {item.Spec.Blueprint?.Name} failed: {e.Message}");
         RemoveHalfPlaced(item);
       }
     }
+    if (_canMove != null) {
+      foreach (var source in moved.Where(x => x).OrderByDescending(x => x.Coordinates.z)) {
+        entityService.Delete(source);
+      }
+    }
     undoRegistry.CommitStack();
     soundController.PlaySound(PlacedSound);
     Debug.Log($"[SelectAndDelete] Copy: {placed} of {_items.Count} buildings placed.");
+    if (_canMove != null) {
+      toolService.SwitchToDefaultTool();
+      return;
+    }
     // Show the previews again next frame, now on top of the new construction sites (so they turn red there).
     _lastBase = null;
   }

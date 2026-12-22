@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0
+- Double-click selects everything of that type in view (e.g. all dynamite on screen).
+- A box over a road with rubble on it selects the road, not the piles. Shift + drag starting on a pile picks only piles.
+- Building Blueprints together with UnPath: dragging a blueprint over paths no longer deletes them.
+- Construction priority for a mixed selection (e.g. levees and a sluice on them) also works when finished buildings are among them; a box takes those along when they stand underneath. A changed setting is passed on alone, not together with all the others.
+- Power shafts: Ctrl + click on several in a row keeps them visibly selected (the game's colour for the power network hid it), a click takes the one the mouse is on, and letting go of Ctrl a moment early no longer drops the selection.
+- Plants marked for removal: with several selected, their priority can be set for all of them at once.
+- A click on the ground under a planted tree or crop selects that field tile, so Ctrl+D takes the planting mark away while the plant still stands. Bushes and crops cover their tile: click the plant a second time instead (not so fast that it counts as a double-click).
+- Shift + click selects everything from the last clicked building to this one, e.g. a whole stack of vertical power shafts.
+- The panel of several workplaces of one type (e.g. two builders' huts) shows the workers of all of them.
+- Longer drags: rows of dams, paths, power shafts etc. twice as long as before; platforms and levees up to 40 long and 200 tiles (the game: 10 x 10).
+- Turn a building where it stands: open its panel and press the game's rotate key. Finished ones too; materials, stored goods, settings and name go along. Not for paths, district centers, linked buildings or when something stands on top.
+- Move construction sites that got no material yet: set a key for it under Settings, Key bindings, Custom Tools (none by default).
+- Buildings that aren't unlocked yet can be placed: they wait as blue blueprints. The game's duplicate key on one asks to unlock the building, and then the builders start.
+
 ## 1.1.1
 - Clicking a single building is easier: a small slip of the mouse while clicking no longer starts a selection box. A box starts once the mouse has clearly moved to another tile with the button held (a quick, longer drag still starts it at once).
 - Shift + drag (only the type where you start) no longer takes what's underneath: Shift + drag along the upper row of a levee selects just that row.

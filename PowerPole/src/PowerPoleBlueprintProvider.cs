@@ -220,11 +220,11 @@ namespace PowerPole
                     ["Icon"] = "Sprites/PowerPole/PowerPoleIcon",
                 },
                 ["MechanicalBuildingSpec"] = new JObject(),
-                // PowerInput is per worker slot in the electrified buildings; the component sets the multiplier.
+                // PowerInput is per worker on the job in the electrified buildings; the component sets the multiplier.
                 ["MechanicalNodeSpec"] = new JObject
                 {
                     ["PowerOutput"] = 0,
-                    ["PowerInput"] = 25,
+                    ["PowerInput"] = 20,
                     ["IsShaft"] = false,
                 },
                 ["TransputProviderSpec"] = new JObject

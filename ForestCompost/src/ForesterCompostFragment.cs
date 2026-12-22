@@ -40,13 +40,17 @@ namespace ForestCompost
 
         public VisualElement InitializeFragment()
         {
-            // The farmhouse's panel section gives the right look; its own toggle is created in
-            // code by the game, so the loaded element is just the styled frame.
-            // The farmhouse's panel row ("Prioritized action" + toggle) gives the right look; the
-            // game creates its toggle in code, straight into that row, and so do we. The status
-            // line goes in its own row underneath, so it doesn't squeeze the row.
-            _root = new VisualElement();
-            VisualElement row = _loader.LoadVisualElement("Game/EntityPanel/FarmHouseFragment");
+            // The farmhouse's panel section: the green frame with the "Prioritized action" title. The game
+            // creates the toggle in code, straight into that row, and so do we.
+            // Everything must stay INSIDE the green frame: the entity panel behind the sections is solid
+            // gold (it makes the lines between them), so anything placed outside a frame gets a gold background.
+            _root = _loader.LoadVisualElement("Game/EntityPanel/FarmHouseFragment");
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            row.Add(_root.Q<Label>("Title"));
+            _root.style.flexDirection = FlexDirection.Column;
+            _root.style.alignItems = Align.Stretch;
             _root.Add(row);
             Sprite compost = _assetLoader.Load<Sprite>("Sprites/Compost/CompostIcon");
             _toggle = _sliderToggleFactory.Create(row, new[]
@@ -57,17 +61,8 @@ namespace ForestCompost
                     () => _forester?.PrioritizeFertilizing(), () => _forester != null && _forester.FertilizingPrioritized),
             });
             _status = new Label();
-            // A plain label: the farmhouse label's classes carry a gold background image (the band that stood out), so
-            // none are copied. It takes the panel's own font and gets the panel's cream text colour, slightly muted.
-            _status.style.backgroundImage = new StyleBackground(StyleKeyword.None);
-            _status.style.backgroundColor = Color.clear;
-            _status.style.color = new Color(0.90f, 0.86f, 0.75f, 0.9f);
-            _status.style.fontSize = 15;
-            _status.style.whiteSpace = WhiteSpace.Normal;
-            _status.style.marginTop = 0;
-            _status.style.marginBottom = 6;
-            _status.style.paddingLeft = 12;
-            _status.style.paddingRight = 12;
+            _status.AddToClassList("entity-panel__text");
+            _status.style.marginTop = 6;
             _root.Add(_status);
             _root.ToggleDisplayStyle(false);
             return _root;

@@ -112,9 +112,21 @@ namespace ForestCompost
             JObject block = (JObject)heap.SelectToken("BlockObjectSpec.Blocks[0]")!.DeepClone();
             SetFootprint(heap, 3, 2, 1, Enumerable.Range(0, 6).Select(_ => (JObject)block.DeepClone()), 1);
             heap["BuildingAccessibleSpec"]!["LocalAccess"] = Vec(1.5f, 0.05f, 0.3f);
+            // The game's own driveway piece, so the road runs in under the walkway without a strip of grass.
+            heap["DrivewayModelsSpec"] = new JObject
+            {
+                ["Driveways"] = new JArray(new JObject
+                {
+                    ["Driveway"] = "NarrowCenter",
+                    ["HasCustomCoordinates"] = false,
+                    ["CustomCoordinates"] = new JObject { ["X"] = 0, ["Y"] = 0, ["Z"] = 0 },
+                    ["CustomDirection"] = "Down",
+                    ["DrivewayMode"] = "Unidirectional",
+                }),
+            };
             heap["Children"] = Model("CompostHeap", faction, "ConstructionBase3x2",
-                new[] { Box(1.5f, 0.33f, 1.43f, 2.95f, 0.66f, 1.0f), Box(2.6f, 0.25f, 0.42f, 0.45f, 0.5f, 0.45f), Box(0.7f, 0.1f, 0.4f, 0.8f, 0.22f, 0.4f) },
-                new[] { Box(1.5f, 0.2f, 1.43f, 2.95f, 0.4f, 1.0f) });
+                new[] { Box(1.5f, 0.29f, 1.27f, 2.95f, 0.58f, 1.36f), Box(1.5f, 0.87f, 1.3f, 1.15f, 0.18f, 1.3f), Box(1.5f, 0.04f, 0.31f, 2.95f, 0.08f, 0.6f), Box(2.68f, 0.25f, 0.3f, 0.4f, 0.45f, 0.4f), Box(0.62f, 0.17f, 0.32f, 0.42f, 0.22f, 0.3f) },
+                new[] { Box(1.5f, 0.24f, 1.27f, 2.95f, 0.48f, 1.36f) });
             return heap.ToString();
         }
 

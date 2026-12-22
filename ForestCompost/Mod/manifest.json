@@ -1,6 +1,6 @@
 {
   "Name": "Forest Compost",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Id": "Timberborn.KrUt.ForestCompost",
   "MinimumGameVersion": "1.1.0",
   "Description": "Turn surplus berries into compost. Foresters carry it out to growing trees and bushes, which then grow 60% faster.",

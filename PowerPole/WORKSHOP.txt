@@ -4,14 +4,16 @@
 [h1]What it does[/h1]
 [list]
 [*]Most workplaces (farms, lumberjacks, gatherers …): workers work [b]50% faster[/b].
-[*]Builders: move and work 25% faster. Haulers: move 25% faster and carry twice as much.
+[*]Builders: move and work 25% faster.
+[*]Haulers: move 25% faster and get +100% carrying capacity. It adds up with the hauling post's own +100%, so they carry [b]3 times[/b] as much as an ordinary beaver.
 [*]Works on every workplace, also ones that run on power themselves (lumber mill, inventor …): they still need their shafts for their own power and get the bonus on top.
 [*]Buildings that [i]make[/i] power (power wheel, water wheels, windmills) get no bonus, and construction sites get nothing until they are finished.
 [/list]
 
 [h1]Power use[/h1]
 [list]
-[*]25 hp for every worker slot in an electrified building (a lumberjack 25 hp, a farmhouse 75 hp, a hauling post 250 hp).
+[*]20 hp for every worker who is at work in an electrified building (a lumberjack 20 hp, a full farmhouse 60 hp, a full hauling post 200 hp).
+[*]Nobody at work, no power used: unstaffed and paused buildings cost nothing, and neither do workers who are off for the day. The pole itself uses nothing.
 [*]If the network is short of power, every building gets the same share of its bonus.
 [*]A building covered by several poles is paid for by only one of them.
 [/list]
@@ -21,7 +23,12 @@
 [*]Every building a pole reaches has an [b]on/off switch[/b] in its panel. Switched off, it gets no bonus and uses no power.
 [*]A paused pole turns off all its buildings, but each one keeps its own setting.
 [*][b]Power Priority Switch[/b] (Automation): connect a signal (Power Meter, Timer, Weather Station, Lever …). While it is on, power poles in the district only power buildings with at least the chosen workplace priority and stop using power for the rest.
-[*]Select a power pole, or hold [b]Tab[/b], to see the powered road (yellow) and boosted buildings (blue).
+[/list]
+
+[h1]Seeing the reach[/h1]
+[list]
+[*]While you place a power pole, you see the road (yellow) and the workplaces (blue) it would reach from that spot. Only finished roads and buildings count.
+[*]Select a power pole, or hold [b]Tab[/b] to see all of them: powered road in yellow, boosted buildings in blue.
 [/list]
 
 [h1]Cost[/h1]

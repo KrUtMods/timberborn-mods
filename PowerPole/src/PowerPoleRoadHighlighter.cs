@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Timberborn.BaseComponentSystem;
+using Timberborn.BlockSystem;
 using Timberborn.BlockSystemUI;
 using Timberborn.EntitySystem;
 using Timberborn.InputSystem;
@@ -27,20 +29,97 @@ namespace PowerPole
             _factory = factory;
         }
 
-        public void Draw(PowerPole pole)
+        // Created on first use: the factory is ready only after the game has loaded.
+        private void CreateDrawers()
         {
-            // Created on first use: the factory is ready only after the game has loaded.
             _poweredRoad ??= _factory.Create(RoadPowered);
             _unpoweredRoad ??= _factory.Create(RoadUnpowered);
             _building ??= _factory.Create(Building);
+        }
 
-            BlockObjectBoundsDrawer road = pole.Powered ? _poweredRoad : _unpoweredRoad;
+        // A pole being placed: what it would reach once built and powered, so always in the "powered" colours.
+        public void DrawPreview(PowerPole pole, IEnumerable<Electrifiable> reached)
+        {
+            CreateDrawers();
+            foreach (var roadObject in pole.RoadObjects) _poweredRoad!.DrawBounds(roadObject);
+            foreach (Electrifiable target in reached) _building!.DrawBounds(target.BlockObject);
+        }
+
+        public void Draw(PowerPole pole)
+        {
+            CreateDrawers();
+            BlockObjectBoundsDrawer road = pole.Powered ? _poweredRoad! : _unpoweredRoad!;
             foreach (var roadObject in pole.RoadObjects) road.DrawBounds(roadObject);
             // Blue: gets power. Grey: in range but cut off (low priority, priority switch or no power).
             foreach (Electrifiable target in pole.ElectrifiedBuildings)
             {
-                (target.Share > 0f ? _building : _unpoweredRoad).DrawBounds(target.BlockObject);
+                (target.Share > 0f ? _building! : _unpoweredRoad!).DrawBounds(target.BlockObject);
             }
+        }
+    }
+
+    // Placing a pole shows what it would reach from the spot under the cursor, instead of the district's whole road
+    // network that the game draws for every building (BuildingRangeDrawer, switched off on the pole's preview).
+    public class PowerPolePreviewHighlighter : BaseComponent, IAwakableComponent, IUpdatableComponent, IPreviewSelectionListener
+    {
+        // Internal to the game, so it is found by name.
+        private const string GameRangeDrawer = "BuildingRangeDrawer";
+        // Roads and buildings can change while the pole is held still over one tile.
+        private const float RescanSeconds = 0.5f;
+
+        private readonly PowerPoleRangeDrawer _drawer;
+        private readonly HashSet<Electrifiable> _reached = new HashSet<Electrifiable>();
+        private PowerPole _pole = null!;
+        private BlockObject _blockObject = null!;
+        private BaseComponent? _gameRangeDrawer;
+        private Vector3Int _scannedAt;
+        private float _nextScan;
+
+        public PowerPolePreviewHighlighter(PowerPoleRangeDrawer drawer)
+        {
+            _drawer = drawer;
+        }
+
+        public void Awake()
+        {
+            _pole = GetComponent<PowerPole>();
+            _blockObject = GetComponent<BlockObject>();
+            DisableComponent();
+        }
+
+        // The game calls this every frame while the preview is shown.
+        public void OnPreviewSelect()
+        {
+            if (!Enabled) _nextScan = 0f;
+            EnableComponent();
+            HideGameRange();
+        }
+
+        public void OnPreviewUnselect() => DisableComponent();
+
+        public void Update()
+        {
+            // Again here, in case the game's drawer was switched on after OnPreviewSelect this frame.
+            HideGameRange();
+            if (_blockObject.Coordinates != _scannedAt || Time.unscaledTime >= _nextScan)
+            {
+                _scannedAt = _blockObject.Coordinates;
+                _nextScan = Time.unscaledTime + RescanSeconds;
+                _pole.ScanFromPreview(_reached);
+            }
+            _drawer.DrawPreview(_pole, _reached);
+        }
+
+        private void HideGameRange()
+        {
+            if (_gameRangeDrawer == null)
+            {
+                foreach (object component in AllComponents)
+                {
+                    if (component is BaseComponent candidate && candidate.GetType().Name == GameRangeDrawer) _gameRangeDrawer = candidate;
+                }
+            }
+            _gameRangeDrawer?.DisableComponent();
         }
     }
 

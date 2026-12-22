@@ -25,6 +25,7 @@ namespace PowerPole
             Bind<PowerPole>().AsTransient();
             Bind<Electrifiable>().AsTransient();
             Bind<PowerPoleRoadHighlighter>().AsTransient();
+            Bind<PowerPolePreviewHighlighter>().AsTransient();
             Bind<PowerPoleRangeDrawer>().AsSingleton();
             Bind<PowerPoleRangeOverlay>().AsSingleton();
             Bind<PowerPrioritySwitch>().AsTransient();
@@ -43,6 +44,7 @@ namespace PowerPole
             TemplateModule.Builder builder = new TemplateModule.Builder();
             builder.AddDecorator<PowerPoleSpec, PowerPole>();
             builder.AddDecorator<PowerPole, PowerPoleRoadHighlighter>();
+            builder.AddDecorator<PowerPole, PowerPolePreviewHighlighter>();
             builder.AddDecorator<Workplace, Electrifiable>();
             builder.AddDecorator<PowerPrioritySwitchSpec, PowerPrioritySwitch>();
             return builder.Build();

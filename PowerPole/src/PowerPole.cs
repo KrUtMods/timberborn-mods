@@ -64,8 +64,8 @@ namespace PowerPole
         public int ElectrifiedCount => _electrified.Count;
         // Buildings this pole actually pays for (a building covered by several poles is paid by one).
         public int PaidCount { get; private set; }
-        // Worker slots in those buildings: the pole draws PowerInput (25 hp) per slot.
-        public int PaidSlots { get; private set; }
+        // Workers on the job in those buildings right now: the pole draws PowerInput (20 hp) for each.
+        public int PaidWorkers { get; private set; }
         public IReadOnlyList<BlockObject> RoadObjects => _roadObjects;
         public IEnumerable<Electrifiable> ElectrifiedBuildings => _electrified;
         public bool Powered => _powered;
@@ -133,10 +133,27 @@ namespace PowerPole
 
         private void UpdateEfficiency()
         {
-            float efficiency = _powered ? Mathf.Round(Mathf.Clamp01(_mechanicalNode.PowerEfficiency) * 20f) / 20f : 0f;
+            float efficiency = _powered ? NetworkEfficiency() : 0f;
             if (efficiency == Efficiency) return;
             Efficiency = efficiency;
             UpdateDraw();
+        }
+
+        // A network that only has batteries reports 0 while nothing draws from it. The pole draws nothing when nobody
+        // works, so treat "no demand" as fully supplied.
+        private float NetworkEfficiency()
+        {
+            if (_mechanicalNode.Graph.PowerDemand <= 0) return 1f;
+            return Mathf.Round(Mathf.Clamp01(_mechanicalNode.PowerEfficiency) * 20f) / 20f;
+        }
+
+        // While the pole is being placed: fills RoadObjects and the given set with what a pole on this spot would
+        // reach. Only looks; no building is changed.
+        public void ScanFromPreview(HashSet<Electrifiable> found)
+        {
+            WalkRoad();
+            found.Clear();
+            FindBuildings(found, new HashSet<BlockObject>(), new HashSet<BlockObject>());
         }
 
         private void Rescan()
@@ -145,6 +162,29 @@ namespace PowerPole
             var found = new HashSet<Electrifiable>();
             var skippedPowered = new HashSet<BlockObject>();
             var skippedOther = new HashSet<BlockObject>();
+            FindBuildings(found, skippedPowered, skippedOther);
+            foreach (Electrifiable gone in _electrified)
+            {
+                if (found.Contains(gone)) continue;
+                gone.SetCovered(this, false);
+                if (_powered) gone.RemoveSource(this);
+            }
+            foreach (Electrifiable added in found)
+            {
+                if (_electrified.Contains(added)) continue;
+                added.SetCovered(this, true);
+                if (_powered) added.AddSource(this);
+            }
+            _electrified.Clear();
+            _electrified.UnionWith(found);
+            SkippedPowered = skippedPowered.Count;
+            SkippedNotWorkplace = skippedOther.Count;
+            UpdateDraw();
+        }
+
+        // Finished buildings whose door opens onto the road tiles of the last walk.
+        private void FindBuildings(HashSet<Electrifiable> found, HashSet<BlockObject> skippedPowered, HashSet<BlockObject> skippedOther)
+        {
             foreach (Vector3Int road in _roadTiles)
             {
                 foreach (Vector3Int side in Sideways)
@@ -166,28 +206,11 @@ namespace PowerPole
                     }
                 }
             }
-            foreach (Electrifiable gone in _electrified)
-            {
-                if (found.Contains(gone)) continue;
-                gone.SetCovered(this, false);
-                if (_powered) gone.RemoveSource(this);
-            }
-            foreach (Electrifiable added in found)
-            {
-                if (_electrified.Contains(added)) continue;
-                added.SetCovered(this, true);
-                if (_powered) added.AddSource(this);
-            }
-            _electrified.Clear();
-            _electrified.UnionWith(found);
-            SkippedPowered = skippedPowered.Count;
-            SkippedNotWorkplace = skippedOther.Count;
-            UpdateDraw();
         }
 
-        // Draw = PowerInput x worker slots in the buildings this pole owns and powers (at least one, so an idle pole
-        // still shows on the network). Not paid for: buildings switched off in their own panel, and ones below a
-        // priority switch's cutoff. When the network is short, every paid building gets the same share of its bonus
+        // Draw = PowerInput x workers on the job in the buildings this pole owns and powers; the pole itself draws
+        // nothing. So an unstaffed or paused building costs nothing, nor does one whose workers are off for the day.
+        // Also not paid for: buildings switched off in their own panel, and ones below a priority switch's cutoff. When the network is short, every paid building gets the same share of its bonus
         // (the network's power efficiency); the building's priority no longer matters for that.
         public void UpdateDraw()
         {
@@ -201,10 +224,10 @@ namespace PowerPole
                 }
             }
             PaidCount = _owned.Count;
-            int slots = 0;
-            foreach (Electrifiable target in _owned) slots += target.WorkerSlots;
-            PaidSlots = slots;
-            _mechanicalNode.SetInputMultiplier(Mathf.Max(1, slots));
+            int workers = 0;
+            foreach (Electrifiable target in _owned) workers += target.WorkersOnTheJob;
+            PaidWorkers = workers;
+            _mechanicalNode.SetInputMultiplier(workers);
 
             float share = _powered ? Efficiency : 0f;
             _shares.Clear();
@@ -261,7 +284,7 @@ namespace PowerPole
         {
             if (powered == _powered) return;
             _powered = powered;
-            Efficiency = powered ? Mathf.Round(Mathf.Clamp01(_mechanicalNode.PowerEfficiency) * 20f) / 20f : 0f;
+            Efficiency = powered ? NetworkEfficiency() : 0f;
             foreach (Electrifiable target in _electrified)
             {
                 if (powered) target.AddSource(this);

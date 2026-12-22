@@ -5,6 +5,7 @@ Berries stop mattering once farms take over. This mod gives them a job.
 
 [h1]Compost Heap[/h1]
 [list]
+[*]Three wooden bins where the berries turn into dark, finished compost.
 [*]1 worker. Rots berries with water: [b]1 Berries + 1 Water → 3 Compost[/b] (3.5 h).
 [*]Large storage: holds 15 cycles (45 compost).
 [*]Unlocks at 600 science. Cost: 20 logs, 20 planks, 15 gears. [b]Unlocking it also unlocks fertilizing for foresters.[/b]

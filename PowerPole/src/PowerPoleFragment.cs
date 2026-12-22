@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace PowerPole
 {
     // In the Power Pole's own panel: what it found along its road, so it is clear why it powers what it powers
-    // (or nothing): road tiles, buildings powered and their worker slots, and buildings by the road it skips.
+    // (or nothing): road tiles, buildings powered and the workers paid for, and buildings by the road it skips.
     public class PowerPoleFragment : IEntityPanelFragment
     {
         private readonly VisualElementLoader _loader;
@@ -48,7 +48,7 @@ namespace PowerPole
             PowerPole pole = _pole!;
             int otherOwner = pole.ElectrifiedBuildings.Count(b => b.Owner != null && b.Owner != pole);
             string text = string.Format(_loc.T("KrUt.PowerPole.Panel.Pole"), pole.ElectrifiedRoad.Count,
-                pole.ElectrifiedCount, pole.PaidSlots, otherOwner);
+                pole.ElectrifiedCount, pole.PaidWorkers, otherOwner);
             if (!pole.Powered) text += "\n" + _loc.T("KrUt.PowerPole.Panel.PoleNoPower");
             if (pole.SkippedPowered > 0) text += "\n" + string.Format(_loc.T("KrUt.PowerPole.Panel.SkippedPowered"), pole.SkippedPowered);
             if (pole.SkippedNotWorkplace > 0) text += "\n" + string.Format(_loc.T("KrUt.PowerPole.Panel.SkippedOther"), pole.SkippedNotWorkplace);

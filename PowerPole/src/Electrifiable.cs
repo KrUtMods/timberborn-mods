@@ -51,8 +51,20 @@ namespace PowerPole
         public Priority Priority => _priority != null ? _priority.Priority : Priority.Normal;
         // Share of the full bonus applied right now (0 to 1).
         public float Share => Electrified ? _scale : 0f;
-        // Power is paid per worker slot, so big workplaces (Hauling Post, Mine) cost more than small ones.
-        public int WorkerSlots => _workplace != null ? System.Math.Max(1, _workplace.MaxWorkers) : 1;
+        // Power is paid per worker who is doing their job right now, the same test the game uses to switch off a
+        // workshop's own power use (WorkplacePowerConsumptionSwitch). A paused building has no assigned workers.
+        public int WorkersOnTheJob
+        {
+            get
+            {
+                int count = 0;
+                foreach (Worker worker in _workplace.AssignedWorkers)
+                {
+                    if (worker.JobRunning) count++;
+                }
+                return count;
+            }
+        }
 
         public void Awake()
         {

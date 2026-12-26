@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Bosebo kyrka i 3D</title>
+<meta name="claude:search" content="Interactive 3D model of Bosebo kyrka, a red wooden church clad in shingles, with every shingle modelled separately. The viewer orbits, zooms and jumps between viewpoints matching six photographs. Full-screen misty scene in falu red, tar black and grey. Also: träkyrka, spånkyrka, 3D viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#8a3128;--ink:#211c1c;--mist:#d9dee4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--mist);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:calc(100% - 64px);display:block;touch-action:none;outline-offset:-4px}
+header{position:absolute;left:clamp(8px,2vw,24px);top:clamp(8px,2vw,24px);right:8px;max-width:21em;pointer-events:none;background:#d9dee4e6;padding:10px 14px 12px;border-radius:3px}
+h1{font:600 clamp(32px,5vw,50px)/1 Grenze,Georgia,serif;margin:0 0 8px;color:var(--red)}
+header p{margin:0}
+nav{position:absolute;height:64px;left:0;right:0;bottom:0;background:var(--red);padding:10px max(16px,3vw);display:flex;gap:6px 8px;overflow-x:auto;align-items:center}
+button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:3px;font:500 16px "Alegreya Sans",system-ui,sans-serif;color:#fff;background:#6e251e;cursor:pointer}
+button:hover{background:#5a1c17}
+button[aria-pressed=true]{background:#fff;color:#5a1c17}
+button:focus-visible,canvas:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+nav i{flex:none;width:1px;height:28px;background:#ffffff55;margin:0 4px}
+#load{position:absolute;inset:0 0 64px;display:grid;place-content:center;text-align:center;pointer-events:none}
+progress{width:min(60vw,320px);height:8px;accent-color:var(--red)}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="3D-modell av Bosebo kyrka. Dra för att vrida, nyp eller rulla för att zooma."></canvas>
+<header><h1>Bosebo kyrka</h1><p><b>31 617</b> enskilt modellerade träspån. Dra för att vrida, rulla eller nyp för att zooma.</p></header>
+<div id="load"><p id="msg">Hämtar modellen</p><progress id="bar" max="1" value="0" aria-label="Hämtning"></progress></div>
+<nav aria-label="Vyer" id="nav"></nav>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+const $=i=>document.getElementById(i),fail=t=>{$('msg').textContent=t;$('bar').hidden=true};
+try{
+const T=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import('three/addons/libs/meshopt_decoder.module.js');
+// Views: camera position, target (x east, y north, z up). The photo views were solved from the photographs.
+const V=[{"n": "Översikt", "p": [-10.5, 16.5, 6.5], "t": [6.0, 0.8, 4.0], "f": 46, "w": 1.3}, {"n": "Nordost", "p": [20.513, 13.313, 1.896], "t": [11.726, 2.658, 4.192], "f": 70.4, "gap": 1}, {"n": "Östgaveln", "p": [21.356, 4.594, 1.361], "t": [14.157, 1.393, 2.751], "f": 70.2}, {"n": "Sakristian", "p": [6.819, 9.057, 1.441], "t": [10.547, 4.521, 2.673], "f": 70.2}, {"n": "Nordväst", "p": [-4.297, 7.862, 1.155], "t": [0.183, 0.449, 3.6], "f": 70.0}, {"n": "Ingången", "p": [-9.914, -0.106, 1.057], "t": [-2.188, -0.327, 3.122], "f": 69.9}, {"n": "Sydväst", "p": [-3.998, -5.659, 1.04], "t": [-0.584, -1.012, 2.694], "f": 69.5}, {"n": "Väggspån", "p": [-1.9, 1.9, 4.9], "t": [0, 1.15, 4.4], "f": 42, "gap": 1}, {"n": "Takspån", "p": [3.2, 6.2, 7.2], "t": [4.2, 2.2, 6.0], "f": 42}];
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.toneMapping=T.LinearToneMapping;R.toneMappingExposure=1.25;
+const S=new T.Scene(),fog=new T.Color('#d9dee4');S.background=fog;S.fog=new T.Fog(fog,16,62);
+// Overcast sky as a soft reflection source, so the tarred roof shines as if wet.
+const sky=new T.Scene();sky.add(new T.Mesh(new T.SphereGeometry(10,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;gl_FragColor=vec4(mix(vec3(.16,.17,.12),mix(vec3(.62,.66,.70),vec3(1.05,1.08,1.14),smoothstep(0.,.8,h)),smoothstep(-.06,.04,h)),1.);}'})));
+const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(sky).texture;
+const sun=new T.DirectionalLight('#fff4e4',1.1);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:5,far:70});sun.target.position.set(6.5,3,0);S.add(sun,sun.target);
+const cam=new T.PerspectiveCamera(50,1,.05,200),ctl=new OrbitControls(cam,cv);
+Object.assign(ctl,{enableDamping:true,dampingFactor:.08,minDistance:.6,maxDistance:36,maxPolarAngle:2.3,zoomToCursor:true});
+const w=(a)=>new T.Vector3(a[0],a[2],-a[1]);let fov=50,wide=.75,go=null,dirty=2;
+const size=()=>{const b=cv.getBoundingClientRect();R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;const h=2*Math.atan(Math.tan(fov*Math.PI/360)*wide)*.96;cam.fov=Math.max(fov,2*Math.atan(Math.tan(h/2)/cam.aspect)*180/Math.PI);cam.updateProjectionMatrix();dirty=2};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const btn=[];function show(i,now){const v=V[i];wide=v.w||.75;const b=[w(v.p),w(v.t),v.f];btn.forEach((x,k)=>x.setAttribute('aria-pressed',k===i));
+ if(now||calm){cam.position.copy(b[0]);ctl.target.copy(b[1]);fov=b[2];go=null;ctl.update();size()}
+ else go={t:0,a:[cam.position.clone(),ctl.target.clone(),fov],b}}
+const N=$('nav');V.forEach((v,i)=>{if(v.gap)N.append(document.createElement('i'));const b=document.createElement('button');b.textContent=v.n;b.onclick=()=>show(i);btn.push(b);N.append(b)});
+N.append(document.createElement('i'));
+const tog=(label,on,fn)=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',on);b.onclick=()=>{on=!on;b.setAttribute('aria-pressed',on);fn(on);R.shadowMap.needsUpdate=true;dirty=2};N.append(b);fn(on)};
+let extra=[];
+tog('Solsken',false,on=>{sun.position.set(...(on?[-22,17,-9]:[0,30,-12]));sun.intensity=on?3.2:.8;S.environmentIntensity=on?.5:1.1;fog.set(on?'#bcd3e6':'#d9dee4');S.fog.near=on?34:16;S.fog.far=on?120:62});
+tog('Omgivning',true,on=>extra.forEach(o=>o.visible=on));
+ctl.addEventListener('start',()=>{go=null;btn.forEach(b=>b.setAttribute('aria-pressed',false))});ctl.addEventListener('change',()=>dirty=2);
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,.9],ArrowDown:[0,1.1]}[e.key];if(!k)return;e.preventDefault();go=null;const d=cam.position.clone().sub(ctl.target);if(k[1])d.multiplyScalar(k[1]);else d.applyAxisAngle(new T.Vector3(0,1,0),k[0]);cam.position.copy(ctl.target).add(d);dirty=2});
+const ro=new ResizeObserver(size);ro.observe(cv);show(0,true);
+const r=await fetch('bosebo-kyrka.glb');if(!r.ok)throw Error(r.status);
+const rd=r.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('bar').value=got/13775432}
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+const g=await L.parseAsync(await new Blob(parts).arrayBuffer(),'');
+const EX=["Trappstenar", "Fattigstock", "Fattigstock_text", "Rose_stenar", "Rest_sten", "Bank", "Granar"];
+g.scene.traverse(o=>{if(EX.includes(o.name)&&o.name!=='Mark')extra.push(o);if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material;for(const t of[m.map,m.normalMap])if(t)t.anisotropy=R.capabilities.getMaxAnisotropy()});
+S.add(g.scene);R.shadowMap.needsUpdate=true;$('load').remove();dirty=2;
+const ck=new T.Clock();R.setAnimationLoop(()=>{const dt=Math.min(ck.getDelta(),.05);
+ if(go){go.t=Math.min(1,go.t+dt/1.6);const e=go.t*go.t*(3-2*go.t),c=new T.Vector3(6.5,2,-1),A=go.a[0].clone().sub(c),B=go.b[0].clone().sub(c);
+  const a0=Math.atan2(A.z,A.x);let da=Math.atan2(B.z,B.x)-a0;da-=Math.round(da/2/Math.PI)*2*Math.PI;const ra=Math.hypot(A.x,A.z),rb=Math.hypot(B.x,B.z),rr=ra+(rb-ra)*e+Math.sin(e*Math.PI)*Math.abs(da)*2.5,an=a0+da*e;
+  cam.position.set(c.x+rr*Math.cos(an),go.a[0].y+(go.b[0].y-go.a[0].y)*e+Math.sin(e*Math.PI)*Math.abs(da)*1.5,c.z+rr*Math.sin(an));if(go.t===1)cam.position.copy(go.b[0]);ctl.target.lerpVectors(go.a[1],go.b[1],e);fov=go.a[2]+(go.b[2]-go.a[2])*e;size();if(go.t===1)go=null}
+ ctl.update();if(cam.position.y<-.15)cam.position.y=-.15;if(dirty>0){dirty--;R.render(S,cam)}});
+}catch(e){console.error(e);fail('Modellen kunde inte visas. Den kräver WebGL och en modern webbläsare; prova att ladda om sidan.')}
+</script></body></html>

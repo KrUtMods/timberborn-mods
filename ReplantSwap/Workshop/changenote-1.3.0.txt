@@ -1,0 +1,4 @@
+1.3.0 - See what the bees reach
+
+- Click a crop to see how long ago the bees boosted it.
+- Click a beehive (or hold Tab for all of them) to outline the crops in reach: yellow if boosted within the last day, grey if still waiting.

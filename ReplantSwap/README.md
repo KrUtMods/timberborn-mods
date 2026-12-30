@@ -32,6 +32,7 @@ game's feature-upvote board (suggestion 218195), so it isn't in the base game.
 - `PlantingAreaValidatorPatch.cs`: lets the planting tool mark tiles with other plants.
 - `KeepMarksOnLoadPatch.cs`: keeps those marks when a save is loaded.
 - `BeehiveGhosts.cs`: the waiting beehive shown as a construction site, its range and clicking it.
+- `Pollination.cs`: which crops the bees have boosted (crop panel and outlines).
 - `BeehiveOrders.cs`, `BeehivePatches.cs`: beehives ordered on a tree or crop.
 - `Configurator.cs`: applies the patches before the save is read and removes them when the game is left.
 - `Mod/`: manifest and thumbnail.

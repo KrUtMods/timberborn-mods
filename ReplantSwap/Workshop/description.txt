@@ -20,6 +20,15 @@ You can place a [b]beehive[/b] on a growing tree or crop. The plant is left to g
 [*] Bushes are not included, since picking them doesn't remove them.
 [/list]
 
+[h1]See what the bees reach[/h1]
+The base game doesn't show which crops a beehive has actually boosted. Now it does:
+[list]
+[*] [b]Click a crop[/b] to see how long ago the bees boosted it.
+[*] [b]Click a beehive[/b] to outline the crops in its reach: yellow if boosted within the last day, grey if still waiting.
+[*] [b]Hold Tab[/b] to see the same for every beehive at once.
+[/list]
+Bees boost crops only, not trees or bushes, at most once a day each.
+
 [h1]Good to know[/h1]
 [list]
 [*] Trees still need to be cut as usual, so keep the area marked for cutting (lumberjacks only cut marked trees). Farmers harvest crops on their own.

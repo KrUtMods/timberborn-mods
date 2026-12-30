@@ -25,6 +25,7 @@
     <Reference Include="$(Managed)\Timberborn.*.dll" Private="false" />
     <Reference Include="$(Managed)\Unity*.dll" Private="false" />
     <Reference Include="$(Managed)\Bindito.*.dll" Private="false" />
+    <Reference Include="$(Managed)\System.Collections.Immutable.dll" Private="false" />
     <Reference Include="0Harmony">
       <HintPath>$(HarmonyDir)\0Harmony.dll</HintPath>
       <Private>false</Private>

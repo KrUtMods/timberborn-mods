@@ -16,15 +16,23 @@ for a different plant wherever a block object is placed, and on load every tree 
 all swap marks. The prefix on `UnsetCoordinatesIntersectingBlockObject` skips that for plants only; buildings, paths
 and terrain changes still clear marks. Both patches are applied in `Configure`, before the save is read.
 
+## Beehives
+A beehive can also be placed on a tree or crop (not a bush, which stays after picking). A preview-only patch on
+`BlockObject.IsValid`/`IsAlmostValid` lets the preview stand on the plant; `BuildingPlacer.Place` then stores an order
+instead of building. `BeehiveOrders` saves the orders, and places the construction
+site through the game's own placer once `BlockValidator` says the tile is free.
+
 ## Similar mods
-[Planting Override](https://steamcommunity.com/sharedfiles/filedetails/?id=3343029129) (Scavenger) does the same and
-can also swap plants for beehives, but it targets Update 1.0. As of Dec 2026, comments report crashes on 1.1
+[Planting Override](https://steamcommunity.com/sharedfiles/filedetails/?id=3343029129) (Scavenger) does the same, including
+beehives, but it targets Update 1.0. As of Dec 2026, comments report crashes on 1.1
 (`MissingMethodException` from the beehive part) and no update. There is also a request for this feature on the
 game's feature-upvote board (suggestion 218195), so it isn't in the base game.
 
 ## Files
 - `PlantingAreaValidatorPatch.cs`: lets the planting tool mark tiles with other plants.
 - `KeepMarksOnLoadPatch.cs`: keeps those marks when a save is loaded.
+- `BeehiveGhosts.cs`: the waiting beehive shown as a construction site, its range and clicking it.
+- `BeehiveOrders.cs`, `BeehivePatches.cs`: beehives ordered on a tree or crop.
 - `Configurator.cs`: applies the patches before the save is read and removes them when the game is left.
 - `Mod/`: manifest and thumbnail.
 - `Workshop/description.txt`: Steam Workshop page text (BBCode).

@@ -1,0 +1,6 @@
+1.2.0 - Beehives on trees and crops
+
+- You can now place a beehive on a growing tree or crop. The plant keeps growing, and the beehive construction site appears when it has been harvested or cut.
+- The waiting beehive looks like a construction site that hasn't been started. Click it to see the range it will have; its range is also included when you place other beehives.
+- Press the delete key with it selected to remove it (the tile goes back to the crop it was marked for). The remove-planting-marks tool works too.
+- Waiting beehives are saved with your game.

@@ -24,9 +24,16 @@ sealed class Configurator : IConfigurator {
       var harmony = new Harmony(HarmonyId);
       harmony.CreateClassProcessor(typeof(PlantingAreaValidatorPatch)).Patch();
       harmony.CreateClassProcessor(typeof(KeepMarksOnLoadPatch)).Patch();
+      harmony.CreateClassProcessor(typeof(BeehivePreviewPatch)).Patch();
+      harmony.CreateClassProcessor(typeof(BeehiveOccupationPatch)).Patch();
+      harmony.CreateClassProcessor(typeof(BeehivePlacementPatch)).Patch();
+      harmony.CreateClassProcessor(typeof(BeehiveCancelPatch)).Patch();
+      harmony.CreateClassProcessor(typeof(BeehiveReplacedByPlantingPatch)).Patch();
     }
     containerDefinition.Bind<PatchLifecycle>().AsSingleton();
     containerDefinition.Bind<GrowthOverlay>().AsSingleton();
+    containerDefinition.Bind<BeehiveOrders>().AsSingleton();
+    containerDefinition.Bind<BeehiveGhosts>().AsSingleton();
   }
 }
 
@@ -41,5 +48,6 @@ sealed class PatchLifecycle(IBlockService blockService) : ILoadableSingleton, IU
   public void Unload() {
     new Harmony(Configurator.HarmonyId).UnpatchAll(Configurator.HarmonyId);
     PlantingAreaValidatorPatch.BlockService = null;
+    BeehiveOrders.Instance = null;
   }
 }

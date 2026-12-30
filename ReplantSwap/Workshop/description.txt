@@ -11,10 +11,19 @@ In the base game you can only mark a tile for planting if it is empty or already
 [/list]
 Your forest or field changes over gradually, with no idle tiles and no manual clearing.
 
+[h1]Beehives too[/h1]
+You can place a [b]beehive[/b] on a growing tree or crop. The plant is left to grow, the planned beehive is shown like a construction site (click it to see the range it will have, handy for planning ahead), and when the plant has been harvested or cut, the beehive construction site appears there.
+[list]
+[*] Nobody replants that tile in the meantime.
+[*] As usual, trees are only cut if they are marked for cutting, so the beehive waits until then.
+[*] Changed your mind? Click it and press the delete key, use the tool that removes planting marks, or mark the tile for planting again.
+[*] Bushes are not included, since picking them doesn't remove them.
+[/list]
+
 [h1]Good to know[/h1]
 [list]
 [*] Trees still need to be cut as usual, so keep the area marked for cutting (lumberjacks only cut marked trees). Farmers harvest crops on their own.
-[*] Tiles with buildings, paths or anything other than plants are refused, exactly as in the base game.
+[*] The planting tool still refuses tiles with buildings, paths or anything other than plants, exactly as in the base game.
 [*] Removing a planting mark works as before.
 [*] The marks are kept in your save and stay after loading it.
 [*] [b]Hold Tab[/b] (the key that shows the stockpile amounts) to see how far each tree, bush and crop in view has grown: a small bar under it fills up as it grows. Handy to decide which ones to cut first.
@@ -29,9 +38,9 @@ Your forest or field changes over gradually, with no idle tiles and no manual cl
 [h1]Compatibility[/h1]
 Made for [b]Update 1.1[/b].
 
-Coming from [i]Planting Override[/i]? This mod covers its replanting part (trees and crops) and works on Update 1.1. It does not replace plants with beehives. Don't run both at the same time.
+Coming from [i]Planting Override[/i]? This mod covers replanting (trees and crops) and placing beehives on plants, and works on Update 1.1. Don't run both at the same time.
 
-Safe to add to or remove from an existing save. The mod only changes which tiles the planting tool accepts; the marks it creates are ordinary planting marks, so they stay valid if you remove the mod later.
+Safe to add to or remove from an existing save. The marks it creates are ordinary planting marks, so they stay valid if you remove the mod later. Beehives that are still waiting for a plant are forgotten if you remove the mod.
 
 [h1]License[/h1]
 Public domain ([url=https://creativecommons.org/publicdomain/zero/1.0/]CC0 1.0[/url]). Anyone may copy, change, re-upload, fork or build on this mod for any purpose, without asking and without credit. Source code: [url=https://github.com/KrUtMods/timberborn-mods]github.com/KrUtMods/timberborn-mods[/url]

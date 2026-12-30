@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.0
+- A beehive can be placed on a growing tree or crop. The beehive construction site appears when the plant has been harvested or cut. The waiting beehive looks like a construction site that has not been started; click it to see the range it will have (the delete key removes it and leaves the tile as it was), and it is included when the game shows where beehives reach. It is saved with the game, and is cancelled with the tool that removes planting marks or by marking the tile for planting again.
+
 ## 1.1.0
 - Hold Tab (the stockpile overlay key) to see how far each growing tree, bush and crop in view has come: a small bar under it fills up as it grows. Up to 1000 plants on screen get a bar, nearest first, and the bars follow when you move the camera while holding Tab.
 
